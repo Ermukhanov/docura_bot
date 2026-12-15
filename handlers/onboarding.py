@@ -9,6 +9,10 @@ from database import Database
 
 SITE_URL = os.getenv("SITE_URL", "https://docurakz.vercel.app/")
 
+# Пока продукт сфокусирован на детских садах: школьная часть скрыта для НОВЫХ
+# пользователей (код и данные учителей сохранены). Вернуть: KINDERGARTEN_ONLY=0.
+KINDERGARTEN_ONLY = os.getenv("KINDERGARTEN_ONLY", "1") != "0"
+
 MENU_BTN   = lambda lang: InlineKeyboardButton("🏠 " + ("Главное меню" if lang == "ru" else "Басты мәзір"), callback_data="menu_main")
 CANCEL_BTN = lambda lang: InlineKeyboardButton("❌ " + ("Отмена" if lang == "ru" else "Болдырмау"), callback_data="menu_main")
 
@@ -53,12 +57,14 @@ class OnboardingHandler:
         context.user_data["onboard_quick_start"] = True
         free_ru = "" if (user or {}).get("subscribed") else "\n🎁 Первые 3 документа бесплатно."
         free_kz = "" if (user or {}).get("subscribed") else "\n🎁 Алғашқы 3 құжат тегін."
+        who_ru = "воспитателей детского сада" if KINDERGARTEN_ONLY else "учителей и воспитателей"
+        who_kz = "балабақша тәрбиешілеріне" if KINDERGARTEN_ONLY else "мұғалімдер мен тәрбиешілерге"
         text = (
-            "👋 Здравствуйте! Я Docura, делаю документы для учителей и воспитателей.\n\n"
+            f"👋 Здравствуйте! Я Docura, делаю документы для {who_ru}.\n\n"
             "Нажмите, что нужно, ответьте на 2 вопроса и получите готовый Word файл."
             + free_ru
         ) if lang == "ru" else (
-            "👋 Сәлеметсіз бе! Мен Docura, мұғалімдер мен тәрбиешілерге құжат жасаймын.\n\n"
+            f"👋 Сәлеметсіз бе! Мен Docura, {who_kz} құжат жасаймын.\n\n"
             "Керегін басыңыз, 2 сұраққа жауап беріңіз, дайын Word файлын аласыз."
             + free_kz
         )
@@ -66,6 +72,15 @@ class OnboardingHandler:
 
     def _first_screen_keyboard(self, lang):
         ru = lang == "ru"
+        if KINDERGARTEN_ONLY:
+            # Самые нужные воспитателю документы — первыми
+            return InlineKeyboardMarkup([
+                [InlineKeyboardButton("🧸 Циклограмма на неделю" if ru else "🧸 Апталық циклограмма", callback_data="onboard_doc_cycle")],
+                [InlineKeyboardButton("📊 Мониторинг / карта развития" if ru else "📊 Мониторинг / даму картасы", callback_data="onboard_doc_monitoring")],
+                [InlineKeyboardButton("🗓 Перспективный план" if ru else "🗓 Перспективалық жоспар", callback_data="onboard_doc_perspective")],
+                [InlineKeyboardButton("🎄 Новогодний утренник" if ru else "🎄 Жаңа жыл ертеңгілігі", callback_data="onboard_doc_newyear")],
+                [InlineKeyboardButton("📄 Другой документ" if ru else "📄 Басқа құжат", callback_data="onboard_doc_other")],
+            ])
         return InlineKeyboardMarkup([
             [InlineKeyboardButton("🎄 Новогодний утренник / праздник" if ru else "🎄 Жаңа жыл мерекесінің сценарийі", callback_data="onboard_doc_newyear")],
             [InlineKeyboardButton("📘 КСП" if ru else "📘 ҚМЖ", callback_data="onboard_doc_ksp"),
@@ -74,7 +89,9 @@ class OnboardingHandler:
             [InlineKeyboardButton("📄 Другой документ" if ru else "📄 Басқа құжат", callback_data="onboard_doc_other")],
         ])
 
-    async def _show_quick_role(self, query, lang):
+    async def _show_quick_role(self, query, lang, context=None, user_id=None):
+        if KINDERGARTEN_ONLY and context is not None:
+            return await self._choose_role(query, context, user_id, lang, "kindergarten")
         text = (
             "Чтобы подобрать нужный документ, выберите место работы:"
             if lang == "ru" else
@@ -215,7 +232,11 @@ class OnboardingHandler:
         quick_docs = {
             "onboard_doc_ksp": ("teacher", "lesson_plan"),
             "onboard_doc_cycle": ("kindergarten", "kindergarten_cycle_schedule"),
+            "onboard_doc_monitoring": ("kindergarten", "kg_individual_development_card"),
+            "onboard_doc_perspective": ("kindergarten", "kg_perspective_plan"),
         }
+        if KINDERGARTEN_ONLY and data == "onboard_doc_ksp":
+            data = "onboard_doc_cycle"  # старые кнопки из рассылок ведут на садик
         if data in quick_docs:
             role, doc_type = quick_docs[data]
             await self._launch_first_document(query, context, user_id, lang, role, doc_type)
@@ -226,13 +247,13 @@ class OnboardingHandler:
             context.user_data["onboard_quick_start"] = True
         if data == "onboard_doc_newyear":
             context.user_data["onboard_quick_doc"] = "newyear"
-            await self._show_quick_role(query, lang)
+            await self._show_quick_role(query, lang, context, user_id)
             return
         if data in {"onboard_doc_characteristic", "onboard_doc_other"}:
             context.user_data["onboard_quick_doc"] = (
                 "characteristic" if data == "onboard_doc_characteristic" else "other"
             )
-            await self._show_quick_role(query, lang)
+            await self._show_quick_role(query, lang, context, user_id)
             return
         if data == "onboard_quick_back":
             await query.edit_message_text(
@@ -249,33 +270,13 @@ class OnboardingHandler:
             await self.db.upsert_user(user_id, {"lang": lang})
             await self._event(user_id, "lang_chosen", lang)
             context.user_data["onboard_step"] = 1
-            await self._show_role_step(query, lang)
+            await self._show_role_step(query, lang, context, user_id)
             return
         if data.startswith("onboard_role_"):
             role = data.rsplit("_", 1)[1]
-            quick_choice = context.user_data.get("onboard_quick_doc")
-            if quick_choice:
-                if quick_choice == "other":
-                    await self.db.upsert_user(user_id, {"lang": lang, "role": role})
-                    context.user_data["onboard_role"] = role
-                    from handlers.main_menu import MainMenuHandler
-                    await MainMenuHandler(self.db)._show_categories(
-                        query, lang, await self.db.get_user(user_id)
-                    )
-                    return
-                if quick_choice == "newyear":
-                    doc_type = "school_holiday_script" if role == "teacher" else "kg_matinee_script"
-                    context.user_data["concierge_prefill"] = {"theme": "Новый год" if lang == "ru" else "Жаңа жыл"}
-                    await self._launch_first_document(query, context, user_id, lang, role, doc_type)
-                    return
-                doc_type = "characteristic" if role == "teacher" else "kg_child_characteristic"
-                await self._launch_first_document(query, context, user_id, lang, role, doc_type)
-                return
-            await self.db.upsert_user(user_id, {"role": role})
-            await self._event(user_id, "role_chosen", role)
-            context.user_data["onboard_role"] = role
-            context.user_data["onboard_step"] = 2
-            await self._show_how_it_works(query, lang, role)
+            if KINDERGARTEN_ONLY:
+                role = "kindergarten"
+            await self._choose_role(query, context, user_id, lang, role)
             return
         if data == "onboard_begin_registration":
             await self._show_registration_question(query, context, lang, 0)
@@ -283,7 +284,13 @@ class OnboardingHandler:
         if data == "onboard_back":
             if context.user_data.get("onboard_step") == 2:
                 context.user_data["onboard_step"] = 1
-                await self._show_role_step(query, lang)
+                if KINDERGARTEN_ONLY:
+                    await query.edit_message_text(
+                        "Выберите документ:" if lang == "ru" else "Құжатты таңдаңыз:",
+                        reply_markup=self._first_screen_keyboard(lang),
+                    )
+                else:
+                    await self._show_role_step(query, lang)
                 return
             idx = context.user_data.get("onboard_reg_index", 0)
             if idx > 0:
@@ -323,7 +330,35 @@ class OnboardingHandler:
             parse_mode=ParseMode.MARKDOWN,
         )
 
-    async def _show_role_step(self, query, lang):
+    async def _choose_role(self, query, context, user_id, lang, role):
+        quick_choice = context.user_data.get("onboard_quick_doc")
+        if quick_choice:
+            if quick_choice == "other":
+                await self.db.upsert_user(user_id, {"lang": lang, "role": role})
+                context.user_data["onboard_role"] = role
+                from handlers.main_menu import MainMenuHandler
+                await MainMenuHandler(self.db)._show_categories(
+                    query, lang, await self.db.get_user(user_id)
+                )
+                return
+            if quick_choice == "newyear":
+                doc_type = "school_holiday_script" if role == "teacher" else "kg_matinee_script"
+                context.user_data["concierge_prefill"] = {"theme": "Новый год" if lang == "ru" else "Жаңа жыл"}
+                await self._launch_first_document(query, context, user_id, lang, role, doc_type)
+                return
+            doc_type = "characteristic" if role == "teacher" else "kg_child_characteristic"
+            await self._launch_first_document(query, context, user_id, lang, role, doc_type)
+            return
+        await self.db.upsert_user(user_id, {"role": role})
+        await self._event(user_id, "role_chosen", role)
+        context.user_data["onboard_role"] = role
+        context.user_data["onboard_step"] = 2
+        await self._show_how_it_works(query, lang, role)
+        return
+
+    async def _show_role_step(self, query, lang, context=None, user_id=None):
+        if KINDERGARTEN_ONLY and context is not None:
+            return await self._choose_role(query, context, user_id, lang, "kindergarten")
         text = (
             "🏫 Где вы работаете?\n\nВыберите чтобы бот настроился именно под вас:\n\n"
             "💡 Если вы воспитатель — выбирайте детский сад. Это важно для правильной генерации документов."

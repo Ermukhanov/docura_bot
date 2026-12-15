@@ -5,7 +5,7 @@ import sys
 import tempfile
 import types
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -13,6 +13,7 @@ sys.path.insert(0, ROOT)
 from database import Database
 from handlers.documents import CAT_DOCS_KG, DocumentHandler, _parse_monitoring_submission, limit_first_document_questions
 from handlers.main_menu import MainMenuHandler
+import handlers.onboarding as onboarding_mod
 from handlers.onboarding import OnboardingHandler
 from handlers.profile import students_section_intro
 from handlers.rag_base import MON_RK_RULES, MON_RK_RULES_KG
@@ -51,6 +52,10 @@ class FakeBot:
 
 class OnboardingTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        # Эти тесты проверяют полный режим (школа + садик)
+        self._kg_patch = patch.object(onboarding_mod, "KINDERGARTEN_ONLY", False)
+        self._kg_patch.start()
+        self.addCleanup(self._kg_patch.stop)
         self.temp_dir = tempfile.TemporaryDirectory()
         self.db = Database()
         self.db.db_path = os.path.join(self.temp_dir.name, "onboarding.db")
@@ -439,3 +444,66 @@ class OnboardingTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class KindergartenOnlyTests(unittest.IsolatedAsyncioTestCase):
+    """Пока продукт только для садиков: новые пользователи не видят школьную часть."""
+
+    async def asyncSetUp(self):
+        self._kg_patch = patch.object(onboarding_mod, "KINDERGARTEN_ONLY", True)
+        self._kg_patch.start()
+        self.addCleanup(self._kg_patch.stop)
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+        self.db = Database()
+        self.db.db_path = os.path.join(self.temp_dir.name, "kg.db")
+        await self.db.init()
+        self.handler = OnboardingHandler(self.db)
+        self.context = types.SimpleNamespace(
+            user_data={}, args=[], bot=FakeBot(), application=types.SimpleNamespace(user_data={})
+        )
+
+    def _update(self, data=None, user_id=7, lang_code="kk"):
+        user = types.SimpleNamespace(id=user_id, language_code=lang_code)
+        if data is None:
+            msg = FakeMessage(user_id)
+            return types.SimpleNamespace(effective_user=user, effective_message=msg, message=msg), msg
+        query = FakeQuery(data, user_id)
+        return types.SimpleNamespace(effective_user=user, callback_query=query), query
+
+    async def test_first_screen_has_only_kindergarten_documents(self):
+        update, msg = self._update()
+        await self.handler.start(update, self.context)
+        text, kwargs = msg.sent[0]
+        callbacks = [b.callback_data for row in kwargs["reply_markup"].inline_keyboard for b in row]
+        self.assertNotIn("onboard_doc_ksp", callbacks)
+        self.assertEqual(callbacks[0], "onboard_doc_cycle")
+        self.assertIn("onboard_doc_monitoring", callbacks)
+        self.assertIn("балабақша", text)
+        self.assertNotIn("мұғалім", text.lower())
+
+    async def test_ambiguous_documents_skip_school_choice(self):
+        start = DocumentHandler._start_doc
+        with patch.object(DocumentHandler, "_start_doc", new=AsyncMock()) as started:
+            update, query = self._update("onboard_doc_characteristic")
+            await self.handler.callback(update, self.context)
+            started.assert_awaited_once()
+            self.assertEqual(started.await_args.args[-1], "kg_child_characteristic")
+        user = await self.db.get_user(7)
+        self.assertEqual(user["role"], "kindergarten")
+        self.assertTrue(start)
+
+    async def test_old_ksp_button_from_broadcast_opens_cyclogram(self):
+        with patch.object(DocumentHandler, "_start_doc", new=AsyncMock()) as started:
+            update, _ = self._update("onboard_doc_ksp")
+            await self.handler.callback(update, self.context)
+            self.assertEqual(started.await_args.args[-1], "kindergarten_cycle_schedule")
+
+    async def test_role_step_never_offers_school(self):
+        await self.db.upsert_user(7, {"lang": "kz"})
+        update, query = self._update("lang_kz")
+        await self.handler.callback(update, self.context)
+        user = await self.db.get_user(7)
+        self.assertEqual(user["role"], "kindergarten")
+        shown = " ".join(t for t, _ in query.edited)
+        self.assertNotIn("Мектепте", shown)

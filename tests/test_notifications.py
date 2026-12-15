@@ -44,6 +44,11 @@ class FakeDB:
 
 class FirstDocReminderTests(unittest.IsolatedAsyncioTestCase):
     async def test_sends_localized_one_time_reminder_and_respects_opt_out(self):
+        import handlers.onboarding as onboarding_mod
+        from unittest.mock import patch
+        kg = patch.object(onboarding_mod, "KINDERGARTEN_ONLY", False)
+        kg.start()
+        self.addCleanup(kg.stop)
         db = FakeDB([
             {"tg_id": 801, "lang": "kz", "role": "kindergarten", "notifications_enabled": 1},
             {"tg_id": 802, "lang": "ru", "role": "teacher", "notifications_enabled": 0},
