@@ -786,54 +786,21 @@ def profile_missing(user: dict | None) -> bool:
                for k in ("name", "school", "director"))
 
 
-CYCLE_BLOCKS = {
-    "ru": ["Утренний приём и гимнастика", "ОУД (организованная учебная деятельность)", "Прогулка", "Сон и закаливание", "Игры и уход домой"],
-    "kz": ["Таңертеңгі қабылдау және гимнастика", "ҰОҚ (ұйымдастырылған оқу қызметі)", "Серуен", "Ұйқы және шынықтыру", "Ойындар және үйге қайту"],
-    "en": ["Morning reception and exercises", "Organised learning activity", "Walk", "Nap and hardening", "Games and going home"],
-}
-CYCLE_DAYS = {"ru": ["Пн", "Вт", "Ср", "Чт", "Пт"], "kz": ["Дс", "Сс", "Ср", "Бс", "Жм"], "en": ["Mon", "Tue", "Wed", "Thu", "Fri"]}
-
-
-async def cycle_grid_from_ai(client, answers: dict, user: dict, lang: str) -> list | None:
-    """План циклограммы 5 блоков × 5 дней от ИИ, на языке документа. None — если ответ не разобрать."""
-    lang = lang if lang in CYCLE_BLOCKS else "ru"
-    language = {"ru": "русском", "kz": "казахском", "en": "английском"}[lang]
+async def cycle_grid_from_ai(client, answers: dict, user: dict, lang: str) -> dict | None:
+    """План циклограммы по форме приказа №130 (23 строки × 5 дней) от ИИ. None — если ответ не разобрать."""
+    from handlers import cycle_form
     known = {k: v for k, v in (answers or {}).items() if v not in (None, "", "None")}
-    group = known.get("group") or user.get("age_group") or ""
-    prompt = (
-        f"Составь циклограмму детского сада на неделю. Пиши ТОЛЬКО на {language} языке.\n"
-        f"Тема недели: {known.get('week_topic', '')}\nГруппа/возраст: {group}\nПериод: {known.get('period', '')}\n"
-        f"Мероприятия недели (если есть): {known.get('events', '')}\n\n"
-        "Блоки (строки): " + "; ".join(CYCLE_BLOCKS[lang]) + ".\nДни (столбцы): Пн, Вт, Ср, Чт, Пт.\n\n"
-        "Требования: каждое занятие конкретно связано с темой недели и подходит возрасту группы; дни не повторяют друг друга; "
-        "в ОУД укажи область (например, развитие речи, математика, ИЗО, музыка, физкультура), название, цель и игру; "
-        "называй реальные игры, стихи, песни, наблюдения; не выдумывай ФИО, даты и мероприятия, которых нет выше; "
-        "каждая ячейка — 1–2 коротких предложения (до 200 символов).\n"
-        'Ответь ТОЛЬКО JSON без пояснений: {"rows": [[5 ячеек для блока 1], [..блок 2], [..блок 3], [..блок 4], [..блок 5]]}'
-    )
-    msg = await client.messages.create(model=GEN_MODEL, max_tokens=4000, messages=[{"role": "user", "content": prompt}])
+    group = known.get("group") or (user or {}).get("age_group") or ""
+    prompt = cycle_form.build_prompt(known, group, lang)
+    msg = await client.messages.create(model=GEN_MODEL, max_tokens=8000, messages=[{"role": "user", "content": prompt}])
     raw = msg.content[0].text if msg.content else ""
-    start, end = raw.find("{"), raw.rfind("}")
-    if start < 0 or end <= start:
-        return None
-    try:
-        rows = json.loads(raw[start:end + 1]).get("rows")
-    except Exception:
-        return None
-    if (isinstance(rows, list) and len(rows) == 5
-            and all(isinstance(r, list) and len(r) == 5 and all(isinstance(c, str) and c.strip() for c in r) for r in rows)):
-        return [[c.strip() for c in r] for r in rows]
-    return None
+    return cycle_form.parse_ai(raw)
 
 
-def cycle_grid_text(grid: list, lang: str) -> str:
+def cycle_grid_text(grid: dict, lang: str) -> str:
     """Текстовая версия циклограммы — для истории документов."""
-    lang = lang if lang in CYCLE_BLOCKS else "ru"
-    lines = []
-    for block, row in zip(CYCLE_BLOCKS[lang], grid):
-        lines.append(block)
-        lines += [f"  {day}: {cell}" for day, cell in zip(CYCLE_DAYS[lang], row)]
-    return "\n".join(lines)
+    from handlers import cycle_form
+    return cycle_form.plan_text(grid, lang)
 
 class DocumentHandler:
     def __init__(self, db: Database, api_key: str):

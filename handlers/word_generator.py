@@ -205,10 +205,11 @@ def generate_word(content: str, title: str, teacher_name: str = "", director_nam
             section.top_margin    = Cm(1.0)
             section.bottom_margin = Cm(1.5)
         elif cycle_data:
-            section.left_margin   = Cm(3.0)
-            section.right_margin  = Cm(1.5)
-            section.top_margin    = Cm(2.0)
-            section.bottom_margin = Cm(2.0)
+            # Таблица 6 столбцов × 23 строки: узкие поля, чтобы текст помещался
+            section.left_margin   = Cm(1.5)
+            section.right_margin  = Cm(1.0)
+            section.top_margin    = Cm(1.2)
+            section.bottom_margin = Cm(1.2)
             section.orientation   = WD_ORIENT.LANDSCAPE
             section.page_width    = Cm(29.7)
             section.page_height   = Cm(21.0)
@@ -229,7 +230,7 @@ def generate_word(content: str, title: str, teacher_name: str = "", director_nam
 
     # Бренд Docura сохраняется только в метаданных файла.
 
-    if not is_dev_card:
+    if not is_dev_card and not cycle_data:  # у циклограммы свой официальный заголовок
         # ── ЗАГОЛОВОК ДОКУМЕНТА ───────────────────────────
         _para(doc, title.upper(),
               align=WD_ALIGN_PARAGRAPH.CENTER,
@@ -285,8 +286,46 @@ def _add_individual_development_card(doc, data: dict):
 
 
 
+def _cycle_fallback_plan(topic: str, lang: str) -> dict:
+    """Запасной план, если ИИ недоступен: по форме, с темой недели в каждом дне."""
+    from handlers.cycle_form import form_lang
+    fl = form_lang(lang)
+    t = topic
+    if fl == "en":
+        days = {k: [f"{name} — topic «{t}», day {d + 1}." for d in range(5)] for k, name in (
+            ("reception", "Greeting, talk"), ("parents", "Talk with parents"), ("activity", "Didactic and role-play games"),
+            ("od", "Organized activities"), ("walk", "Observation and outdoor games"), ("free_play", "Free play"),
+            ("individual", "Individual work (small group)"), ("walk2", "Evening walk, games"), ("going_home", "Talk with parents about the day"))}
+    elif fl == "kz":
+        days = {
+            "reception": [f"Балаларды жылы қабылдау. «{t}» тақырыбы бойынша әңгіме.", f"«{t}» суреттерін қарау, сұрақ-жауап.", f"Таңғы шеңбер: «{t}» туралы не білеміз?", f"«{t}» бойынша саусақ ойыны.", f"Апта бойы «{t}» туралы білгенімізді еске түсіру."],
+            "parents": ["Балалардың көңіл күйі туралы әңгіме.", f"«{t}» тақырыбы бойынша кеңес.", "Балалардың денсаулығы туралы жеке әңгіме.", "Үйде оқуға арналған тақпақ ұсыну.", "Апта қорытындысы бойынша ата-аналармен әңгіме."],
+            "activity": [f"«{t}» бойынша дидактикалық ойын.", "Сюжетті-рөлдік ойын.", "Бейнелеу әрекеті: еркін сурет салу.", "Құрастыру ойыны.", "Эксперименттік әрекет."],
+            "od": [f"Сөйлеуді дамыту: «{t}». Қазақ тілі.", f"Математика негіздері: «{t}» бойынша санау. Музыка.", f"Қоршаған ортамен танысу: «{t}». Сурет салу.", f"Көркем әдебиет: «{t}» туралы тақпақ. Дене шынықтыру.", f"Құрастыру: «{t}». Мүсіндеу."],
+            "walk": ["Ауа райын бақылау; «Ақ серек, көк серек» ойыны.", "Ағаштарды бақылау; еңбек: ауланы тазалау.", "Құстарды бақылау; «Мысық пен тышқан» ойыны.", "Аспанды бақылау; «Тымпи-тымпи» ұлттық ойыны.", "Қарды бақылау; еркін қимыл ойындары."],
+            "free_play": ["Үстел үсті ойындары.", "Ұлттық ойындар: асық.", "Кітап бұрышында кітап қарау.", "Сюжетті-рөлдік ойын «Отбасы».", "Таңдау бойынша еркін ойындар."],
+            "individual": ["Сөйлеуді дамыту бойынша жеке жұмыс.", "Санауды бекіту (кіші топпен).", "Қаламды дұрыс ұстау.", "Тақпақ жаттау.", "Түстерді ажырату."],
+            "walk2": ["Кешкі бақылау; қимылды ойын.", "Еркін ойындар.", "Ұлттық ойын.", "Қимылды ойын «Қуып жет».", "Балалардың таңдауы бойынша ойындар."],
+            "going_home": ["Ата-аналармен күн қорытындысы туралы әңгіме.", "Үйге тапсырма: суреттер қарау.", "Ата-аналарға кеңес.", "Балалардың жетістіктері туралы әңгіме.", "Демалыс күндеріне тілек."],
+        }
+    else:
+        days = {
+            "reception": [f"Тёплый приём детей. Беседа по теме «{t}».", f"Рассматривание иллюстраций по теме «{t}».", f"Утренний круг: что мы знаем о теме «{t}»?", f"Пальчиковая игра по теме «{t}».", f"Вспоминаем, что узнали за неделю о теме «{t}»."],
+            "parents": ["Беседа о самочувствии детей.", f"Консультация по теме «{t}».", "Индивидуальная беседа о здоровье ребёнка.", "Рекомендация стихотворения для чтения дома.", "Беседа с родителями об итогах недели."],
+            "activity": [f"Дидактическая игра по теме «{t}».", "Сюжетно-ролевая игра.", "Изодеятельность: свободное рисование.", "Конструктивная игра.", "Экспериментальная деятельность."],
+            "od": [f"Развитие речи: «{t}». Казахский язык.", f"Основы математики: счёт по теме «{t}». Музыка.", f"Ознакомление с окружающим: «{t}». Рисование.", f"Художественная литература: стихи о теме «{t}». Физическая культура.", f"Конструирование: «{t}». Лепка."],
+            "walk": ["Наблюдение за погодой; подвижная игра «Ақ серек, көк серек».", "Наблюдение за деревьями; труд: уборка участка.", "Наблюдение за птицами; игра «Кошки-мышки».", "Наблюдение за небом; национальная игра «Тымпи-тымпи».", "Наблюдение за снегом; свободная двигательная активность."],
+            "free_play": ["Настольно-печатные игры.", "Национальные игры: асыки.", "Рассматривание книг в книжном уголке.", "Сюжетно-ролевая игра «Семья».", "Свободные игры по выбору детей."],
+            "individual": ["Индивидуальная работа по развитию речи.", "Закрепление счёта (с подгруппой детей).", "Правильный захват карандаша.", "Заучивание стихотворения.", "Различение цветов."],
+            "walk2": ["Вечернее наблюдение; подвижная игра.", "Свободные игры.", "Национальная игра.", "Подвижная игра «Догони».", "Игры по выбору детей."],
+            "going_home": ["Беседа с родителями об итогах дня.", "Задание домой: рассмотреть иллюстрации.", "Советы родителям.", "Беседа о достижениях детей.", "Пожелания на выходные."],
+        }
+    return {"days": days, "gym": ""}
+
+
 def _add_kindergarten_cycle_schedule(doc, data: dict):
-    """Создаёт циклограмму только из подтверждённых данных пользователя."""
+    """Циклограмма по форме приказа МП РК №130 (Приложение 2): 23 строки режима дня × Пн–Пт."""
+    from handlers.cycle_form import ROWS, HEADER, form_lang, common_text, label as row_label
     missing = validate_cycle_schedule_data(data)
     if missing:
         raise ValueError("Не заполнены обязательные поля: " + ", ".join(missing))
@@ -295,98 +334,84 @@ def _add_kindergarten_cycle_schedule(doc, data: dict):
         return _clean(data.get(key)) or "________________"
 
     lang = data.get("lang", "ru")
-    if lang not in ("ru", "kz", "en"):
-        lang = "ru"
-    info = [
-        (_label("organization", lang), value("organization")),
-        (_label("group", lang), value("group")),
-        (_label("period", lang), value("period")),
-        (_label("educator", lang), value("educator_name")),
-    ]
-    info_table = doc.add_table(rows=len(info), cols=2)
-    info_table.style = "Table Grid"
-    for row, (label, text) in zip(info_table.rows, info):
-        _set_cell_color(row.cells[0], LIGHT_BLUE_HEX)
-        _set_cell_borders(row.cells[0])
-        _set_cell_borders(row.cells[1])
-        _run(row.cells[0].paragraphs[0], label + ":", bold=True, size=11, color=NAVY)
-        _run(row.cells[1].paragraphs[0], text, size=11)
-
-    _para(doc, _label("planned_week", lang), bold=True, color=NAVY,
-          space_before=10, space_after=5)
+    fl = form_lang(lang)
+    H = HEADER[fl]
     topic = value("week_topic")
+    group = value("group")
+    age = _clean(data.get("age")) or ""
+    if not age:
+        m = re.search(r"\d+\s*[-–]\s*\d+\s*(жас|лет|год)?", group)
+        age = m.group(0) if m else "________________"
+
+    _para(doc, H["title"].upper(), align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size=13, color=NAVY, space_after=6)
+    for label, text in [(H["org"], value("organization")), (H["group"], group), (H["age"], age),
+                        (H["period"], value("period")), (H["topic"], topic)]:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(0)
+        _run(p, label + ": ", bold=True, size=10, color=NAVY)
+        _run(p, text, size=10)
+    doc.add_paragraph().paragraph_format.space_after = Pt(2)
+
+    plan = data.get("grid") if isinstance(data.get("grid"), dict) else None
+    if not plan:
+        plan = _cycle_fallback_plan(topic, lang)
     events = str(data.get("events", "")).strip()
-    has_events = events and events.lower() not in {"нет", "жоқ", "none", "no"}
-    days = [_label(k, "ru") for k in _DAYS]
-    blocks = [
-        _label("cyc_morning", "ru"),
-        "ОУД",
-        _label("cyc_walk", "ru"),
-        _label("cyc_sleep", "ru"),
-        _label("cyc_games", "ru"),
-    ]
-    daily = [
-        [f"Беседа по теме «{topic}»; гимнастика с наблюдениями.", f"ОУД: «Знакомство с темой {topic}». Цель: выделять признаки. Игра: «Найди пару».", f"Наблюдение по теме «{topic}»; подвижная игра «Повтори движение».", "Подготовка ко сну по режиму группы; дыхательное упражнение.", f"Игра «Назови по теме {topic}»; беседа при уходе."],
-        [f"Рассматривание иллюстраций по теме «{topic}»; новая гимнастика.", "ОУД: «Признаки и действия». Цель: расширять словарь. Игра: «Что изменилось?».", "Подвижная игра с правилами; наблюдение на прогулке.", "Расслабление перед сном; процедуры по режиму группы.", f"Творческая игра по теме «{topic}»; индивидуальная беседа."],
-        [f"Утренний круг по теме «{topic}»; ритмическая гимнастика.", "ОУД: «Сравни и выбери». Цель: учить сравнивать. Игра: «Лишний предмет».", "Поисковая прогулка; игра-эстафета без инвентаря.", "Чтение перед сном; процедуры по режиму группы.", "Настольная игра «Собери картинку»; итоги дня."],
-        [f"Пальчиковая игра по теме «{topic}»; координационная гимнастика.", "ОУД: «Где и как бывает». Цель: закреплять связи. Игра: «Кому что нужно?».", "Наблюдение и игра «Опиши, не называя».", "Спокойная музыка перед сном; процедуры по режиму группы.", f"Сюжетно-ролевая игра по теме «{topic}»; обмен впечатлениями."],
-        [f"Повторение слов по теме «{topic}»; выбор движений детьми.", "ОУД: «Итоги недели». Цель: применять знания. Игра: «Угадай по описанию».", "Игра-наблюдение «Что запомнили?»; двигательная активность.", "Подготовка ко сну по режиму группы; расслабление.", "Свободные игры и беседа об итогах темы."],
-    ]
-    if lang == "en":
-        days = [_label(k, "en") for k in _DAYS]
-        blocks = [_label("cyc_morning", "en"), "Organized learning activity", _label("cyc_walk", "en"),
-                  _label("cyc_sleep", "en"), _label("cyc_games", "en")]
-        daily = [
-            [f"Conversation on the topic “{topic}”; observation exercises.", f"Learning activity: “Getting to know {topic}”. Aim: identify features. Game: “Find a pair”.", f"Observation on the topic “{topic}”; action game “Repeat the movement”.", "Preparation for nap according to the group routine; breathing exercise.", f"Game “Name it by topic: {topic}”; short chat with parents."],
-            [f"Looking at illustrations on “{topic}”; new exercises.", "Learning activity: “Features and actions”. Aim: expand vocabulary. Game: “What has changed?”.", "Outdoor game with rules; observation on the walk.", "Relaxation before nap; procedures per group routine.", f"Creative play on “{topic}”; individual conversation."],
-            [f"Morning circle on “{topic}”; rhythmic exercises.", "Learning activity: “Compare and choose”. Aim: learn to compare. Game: “Odd one out”.", "Exploration walk; relay game without equipment.", "Reading before nap; procedures per group routine.", "Board game “Put the picture together”; summary of the day."],
-            [f"Finger play on “{topic}”; coordination exercises.", "Learning activity: “Where and how it happens”. Aim: consolidate connections. Game: “Who needs what?”.", "Observation and the game “Describe without naming”.", "Calm music before nap; procedures per group routine.", f"Role play on “{topic}”; sharing impressions."],
-            [f"Repeating words on “{topic}”; children choose the movements.", "Learning activity: “Results of the week”. Aim: apply knowledge. Game: “Guess by description”.", "Observation game “What do we remember?”; physical activity.", "Preparation for nap according to the group routine; relaxation.", "Free play and a talk about the results of the topic."],
-        ]
-    if lang == "kz":
-        days = [_label(k, "kz") for k in _DAYS]
-        blocks = [_label("cyc_morning", "kz"), "ҰОҚ", _label("cyc_walk", "kz"), _label("cyc_sleep", "kz"), _label("cyc_games", "kz")]
-        daily = [
-            [f"«{topic}» тақырыбы бойынша әңгіме; бақылау жаттығулары.", f"ҰОҚ: «{topic} тақырыбымен танысу». Мақсат: белгілерін ажырату. Ойын: «Жұбын тап».", f"«{topic}» бойынша бақылау; «Қимылды қайтала» ойыны.", "Топ режимі бойынша ұйқыға дайындық; тыныс алу жаттығуы.", f"«{topic}» бойынша атау ойыны; ата-анамен қысқа әңгіме."],
-            [f"«{topic}» суреттерін қарау; жаңа гимнастика.", "ҰОҚ: «Белгілері мен әрекеттері». Мақсат: сөздік қорын кеңейту. Ойын: «Не өзгерді?».", "Ережелі қимылды ойын; серуендегі бақылау.", "Ұйқы алдындағы босаңсу; топ режимі бойынша процедуралар.", f"«{topic}» бойынша шығармашылық ойын; жеке әңгіме."],
-            [f"«{topic}» бойынша таңғы шеңбер; ырғақты гимнастика.", "ҰОҚ: «Салыстыр және таңда». Мақсат: салыстыруға үйрету. Ойын: «Артық зат».", "Іздеу серуені; құралсыз эстафета ойыны.", "Ұйқы алдындағы оқу; топ режимі бойынша процедуралар.", "Үстел ойыны; күн қорытындысы."],
-            [f"«{topic}» бойынша саусақ ойыны; үйлестіру гимнастикасы.", "ҰОҚ: «Қайда және қалай болады». Мақсат: байланыстарды бекіту. Ойын: «Кімге не керек?».", "Бақылау және «Атын атамай сипатта» ойыны.", "Ұйқы алдындағы баяу музыка; топ режимі бойынша процедуралар.", f"«{topic}» бойынша сюжеттік ойын; әсерлермен алмасу."],
-            [f"«{topic}» сөздерін қайталау; балалар қимылды таңдайды.", "ҰОҚ: «Апта қорытындысы». Мақсат: білімді ойында қолдану. Ойын: «Сипаттама бойынша тап».", "«Не есте қалды?» бақылау ойыны; қимыл белсенділігі.", "Топ режимі бойынша ұйқыға дайындық; босаңсу.", "Еркін ойындар және тақырып қорытындысы."],
-        ]
+    add_events = (not data.get("grid")) and events and events.lower() not in {"нет", "жоқ", "none", "no"}
 
-    grid = data.get("grid")
-    if isinstance(grid, list) and len(grid) == len(blocks) and all(
-            isinstance(r, list) and len(r) == len(days) and all(isinstance(c, str) and c.strip() for c in r) for r in grid):
-        # ИИ вернул план по блокам: grid[блок][день] -> daily[день][блок]
-        daily = [[grid[b][d].strip()[:400] for b in range(len(blocks))] for d in range(len(days))]
-        has_events = False  # события ИИ уже учёл в тексте
-
-    table = doc.add_table(rows=1 + len(blocks), cols=1 + len(days))
+    table = doc.add_table(rows=1 + len(ROWS), cols=6)
     table.style = "Table Grid"
-    headers = [_L("Режимный момент", "Режим сәті", "Routine block")[lang], *days]
-    for c_idx, header in enumerate(headers):
+    table.autofit = False
+    widths = [Cm(4.2)] + [Cm(4.6)] * 5
+    for row in table.rows:
+        # Строку не разрывать между страницами
+        cant = OxmlElement("w:cantSplit")
+        cant.set(qn("w:val"), "true")
+        row._tr.get_or_add_trPr().append(cant)
+        for cell, w in zip(row.cells, widths):
+            cell.width = w
+    for c_idx, header in enumerate([H["routine"], *H["days"]]):
         cell = table.rows[0].cells[c_idx]
         _set_cell_color(cell, NAVY_HEX)
         _set_cell_borders(cell, NAVY_HEX)
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         _run(p, header, bold=True, size=9, color=WHITE)
+    # Шапка повторяется на каждой странице
+    trPr = table.rows[0]._tr.get_or_add_trPr()
+    hdr = OxmlElement("w:tblHeader")
+    hdr.set(qn("w:val"), "true")
+    trPr.append(hdr)
 
-    for r_idx, block in enumerate(blocks, start=1):
-        label_cell = table.rows[r_idx].cells[0]
+    for r_idx, form_row in enumerate(ROWS, start=1):
+        key, kind = form_row[0], form_row[1]
+        row = table.rows[r_idx]
+        label_cell = row.cells[0]
         _set_cell_color(label_cell, LIGHT_BLUE_HEX)
         _set_cell_borders(label_cell)
-        _run(label_cell.paragraphs[0], block, bold=True, size=9, color=NAVY)
-        for c_idx in range(1, len(days) + 1):
-            cell = table.rows[r_idx].cells[c_idx]
+        _run(label_cell.paragraphs[0], row_label(form_row, lang), bold=True, size=8, color=NAVY)
+        if kind == "common":
+            merged = row.cells[1].merge(row.cells[5])
+            _set_cell_borders(merged)
+            p = merged.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            _run(p, common_text(key, plan, lang), size=8)
+            continue
+        cells = plan["days"].get(key) or [""] * 5
+        for d in range(5):
+            cell = row.cells[d + 1]
             _set_cell_borders(cell)
-            text = daily[c_idx - 1][r_idx - 1]
-            # Пользовательское мероприятие отражается как план, а не как факт.
-            if has_events and r_idx == 2:
-                text += " " + _L("Учесть при планировании", "Жоспарлау кезінде ескеру", "To consider when planning")[lang] + f": {events}."
-            p = cell.paragraphs[0]
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            _run(p, text, size=8)
+            text = cells[d]
+            if add_events and key == "od":
+                text += " " + _L("Учесть при планировании", "Жоспарлау кезінде ескеру", "To consider when planning")[lang if lang in ("ru", "kz", "en") else "ru"] + f": {events}."
+            _run(cell.paragraphs[0], text, size=8)
+
+    # Плотный межстрочный интервал внутри таблицы (у стиля Normal он 18 pt)
+    for row in table.rows:
+        for cell in row.cells:
+            for p in cell.paragraphs:
+                p.paragraph_format.line_spacing = 1.0
+                p.paragraph_format.space_after = Pt(0)
+                p.paragraph_format.space_before = Pt(0)
 
 
 
