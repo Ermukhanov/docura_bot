@@ -1360,6 +1360,139 @@
   .welcome-kicker, .sidebar-caption { display:none!important; }
   #promoBanner { grid-column:1 / -1;background:#FFF7E8!important;border:1px solid #F5D49A!important;border-radius:18px!important; }
   #promoBannerTitle { text-transform:none!important;font-size:17px!important;color:#9A5B00!important; }
+
+  /* ───────── iOS-стиль: серый фон, белые сгруппированные блоки, системный шрифт ───────── */
+  :root {
+    --ios-bg:#F2F2F7; --ios-card:#FFFFFF; --ios-label:#1C1C1E; --ios-label2:#3C3C43; --ios-label3:#8E8E93;
+    --ios-sep:rgba(60,60,67,.16); --ios-fill:rgba(118,118,128,.12); --ios-blue:#007AFF; --ios-blue-press:#0062CC;
+    --ink:var(--ios-label); --body:var(--ios-label3); --line:var(--ios-sep); --soft:var(--ios-fill); --blue:var(--ios-blue);
+    --text-main:var(--ios-label); --text-muted:var(--ios-label3); --text-soft:#AEAEB2; --accent:var(--ios-blue); --primary:var(--ios-label);
+  }
+  html, body { background:var(--ios-bg)!important; }
+  body, button, input, select, textarea {
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif!important;
+    letter-spacing:-.015em; -webkit-font-smoothing:antialiased; }
+  body::before, .bg-orb, .hero-card::after { display:none!important; }
+  .app-container { background:transparent!important; }
+
+  /* Верхняя панель: полупрозрачная, как в iOS */
+  .top-nav { background:rgba(242,242,247,.8)!important; backdrop-filter:saturate(180%) blur(20px)!important; -webkit-backdrop-filter:saturate(180%) blur(20px)!important;
+    border-bottom:.5px solid var(--ios-sep)!important; box-shadow:none!important; }
+  .brand-title { font-weight:700!important; letter-spacing:-.03em!important; color:var(--ios-label)!important; }
+  .top-context { color:var(--ios-label3)!important; }
+  .tier-badge { background:var(--ios-fill)!important; color:var(--ios-label2)!important; border:0!important; border-radius:999px!important; font-weight:600!important; letter-spacing:0!important; }
+  .tier-badge.pro, .tier-badge.max, .tier-badge.b2b { background:rgba(0,122,255,.12)!important; color:var(--ios-blue)!important; }
+
+  /* Боковое меню на компьютере */
+  .workspace-sidebar { background:transparent!important; border-right:0!important; }
+  .sidebar-nav .nav-item { border-radius:10px!important; color:var(--ios-label)!important; font-weight:500!important; }
+  .sidebar-nav .nav-item.active { background:var(--ios-blue)!important; color:#fff!important; font-weight:600!important; }
+  .sidebar-nav .nav-item.active svg { stroke:#fff!important; }
+  .sidebar-foot { border-top:.5px solid var(--ios-sep)!important; }
+  .profile-mark { background:var(--ios-blue)!important; color:#fff!important; }
+
+  /* Нижняя панель вкладок на телефоне */
+  .bottom-nav { background:rgba(249,249,249,.88)!important; backdrop-filter:saturate(180%) blur(20px)!important; -webkit-backdrop-filter:saturate(180%) blur(20px)!important;
+    border-top:.5px solid var(--ios-sep)!important; box-shadow:none!important; justify-content:space-around!important; gap:0!important; overflow:visible!important; }
+  .bottom-nav .nav-item { color:var(--ios-label3)!important; background:none!important; flex:1 1 0!important; min-width:0!important; font-size:10px!important; font-weight:500!important; letter-spacing:0!important; }
+  .bottom-nav .nav-item.active { color:var(--ios-blue)!important; }
+  .bottom-nav .nav-item.active svg { stroke:var(--ios-blue)!important; }
+
+  /* Заголовки страниц — «большой заголовок» iOS */
+  .welcome-title, .page-heading h1, #tab-home h1 { font-weight:700!important; letter-spacing:-.035em!important; color:var(--ios-label)!important; -webkit-text-fill-color:var(--ios-label)!important; }
+  .welcome-title span { color:var(--ios-label)!important; -webkit-text-fill-color:var(--ios-label)!important; background:none!important; }
+  .welcome-subtitle, .page-heading p { color:var(--ios-label3)!important; }
+  .welcome-meta { color:var(--ios-label3)!important; gap:6px!important; flex-wrap:wrap!important; }
+  .page-heading { align-items:flex-start!important; gap:12px!important; }
+  .page-heading > div { min-width:0; flex:1 1 auto; }
+
+  /* Карточки: белые, скругление 20px, без рамок и теней */
+  .glass-card, .tier-card, .profile-hero-card, .composer, .modal-content {
+    background:var(--ios-card)!important; border:0!important; border-radius:20px!important; box-shadow:none!important; }
+  .composer:focus-within { box-shadow:0 0 0 3px rgba(0,122,255,.25)!important; }
+  .composer-label { color:var(--ios-label3)!important; font-weight:600!important; letter-spacing:0!important; }
+  .ai-status { color:var(--ios-label3)!important; }
+  .ai-status::before { background:#34C759!important; }
+  #composerPrompt { color:var(--ios-label)!important; }
+  #composerPrompt::placeholder { color:#AEAEB2!important; }
+  .composer-toolbar { border-top:.5px solid var(--ios-sep)!important; }
+  .composer-hint { color:var(--ios-label3)!important; }
+  .composer-chip { background:var(--ios-fill)!important; border:0!important; color:var(--ios-label)!important; border-radius:999px!important; font-weight:500!important; }
+  .composer-chip:hover, .composer-chip.active { background:rgba(0,122,255,.14)!important; color:var(--ios-blue)!important; }
+
+  /* Кнопки */
+  .form-btn-submit, .btn-primary, .composer-submit, .action-glass-btn.primary-action {
+    background:var(--ios-blue)!important; color:#fff!important; border:0!important; border-radius:12px!important; box-shadow:none!important; font-weight:600!important; }
+  .form-btn-submit:hover, .composer-submit:hover { background:var(--ios-blue-press)!important; }
+  .btn-pill, .hero-edit-btn { background:rgba(0,122,255,.12)!important; color:var(--ios-blue)!important; border:0!important; border-radius:999px!important; font-weight:600!important; box-shadow:none!important; }
+  .btn-pill:hover { background:rgba(0,122,255,.18)!important; }
+
+  /* Цифры на главной */
+  .home-stats { border:0!important; background:var(--ios-card)!important; border-radius:20px!important; padding:16px 18px!important; gap:0!important; }
+  .home-stat { min-width:0; }
+  .home-stat + .home-stat { border-left:.5px solid var(--ios-sep); padding-left:16px; }
+  .home-stat strong { color:var(--ios-label)!important; font-weight:700!important; }
+  .home-stat span { color:var(--ios-label3)!important; }
+
+  /* Списки документов, детей, занятий — как список в «Настройках» */
+  .section-title { font-weight:700!important; letter-spacing:-.025em!important; color:var(--ios-label)!important; }
+  #recentDocsList, #documentsListContainer { background:var(--ios-card); border-radius:20px; overflow:hidden; }
+  .home-doc-row { background:var(--ios-card)!important; border:0!important; border-radius:0!important; box-shadow:none!important; margin:0!important; position:relative; }
+  .home-doc-row + .home-doc-row::before { content:""; position:absolute; top:0; right:0; left:64px; border-top:.5px solid var(--ios-sep); }
+  .doc-mark { background:#2B579A!important; border:0!important; border-radius:9px!important; }
+  .doc-mark svg { stroke:#fff!important; }
+  .doc-row-title { color:var(--ios-label)!important; font-weight:500!important; }
+  .doc-row-meta { color:var(--ios-label3)!important; }
+  .doc-score { color:#34C759!important; font-weight:600!important; }
+  .student-card, .lesson-card { background:var(--ios-card)!important; border:0!important; border-radius:16px!important; box-shadow:none!important; }
+  .student-avatar { background:var(--ios-blue)!important; color:#fff!important; border-radius:50%!important; font-weight:600!important; font-size:14px!important; letter-spacing:0!important; }
+  .student-name, .lesson-title { color:var(--ios-label)!important; font-weight:600!important; }
+  .student-sub, .lesson-class, .lesson-time { color:var(--ios-label3)!important; }
+  .lesson-card::before { background:var(--ios-blue)!important; }
+  .directory-stat strong { color:var(--ios-label)!important; }
+  .directory-stat span { color:var(--ios-label3)!important; }
+
+  /* Сегментированный выбор дня недели */
+  .day-tabs { background:var(--ios-fill)!important; border-radius:9px!important; padding:2px!important; gap:0!important; display:inline-flex!important; border:0!important; }
+  .day-tab-btn { background:none!important; border:0!important; color:var(--ios-label)!important; border-radius:7px!important; box-shadow:none!important; font-weight:600!important; }
+  .day-tab-btn.active { background:#fff!important; color:var(--ios-label)!important; box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important; }
+
+  /* Поля ввода */
+  .form-input, .form-select, .form-textarea, .search-input { background:var(--ios-fill)!important; border:0!important; border-radius:10px!important; color:var(--ios-label)!important; box-shadow:none!important; }
+  .form-input:focus, .form-select:focus, .form-textarea:focus, .search-input:focus { box-shadow:0 0 0 3px rgba(0,122,255,.25)!important; background:#fff!important; }
+  .directory-tools { gap:10px!important; }
+  .directory-tools { display:flex!important; flex-wrap:nowrap!important; }
+  .directory-tools .search-wrap { flex:1 1 auto!important; min-width:0!important; }
+  .directory-tools .form-select { flex:0 0 auto!important; width:auto!important; max-width:44%; }
+
+  /* Профиль: карточка сверху, ниже меню одним списком, ниже статистика */
+  .profile-hero-card { padding:20px!important; margin-bottom:16px!important; }
+  #profileAvatarBig { background:var(--ios-blue)!important; box-shadow:none!important; border-radius:50%!important; }
+  .profile-grid-info { gap:0!important; margin-top:16px!important; background:var(--ios-bg); border-radius:14px; overflow:hidden; display:block!important; }
+  .profile-info-item { background:transparent!important; border:0!important; border-radius:0!important; padding:11px 14px!important; display:flex!important; justify-content:space-between; gap:12px; }
+  .profile-info-item + .profile-info-item { border-top:.5px solid var(--ios-sep)!important; }
+  .profile-info-label { color:var(--ios-label3)!important; text-transform:none!important; letter-spacing:0!important; font-size:15px!important; font-weight:400!important; flex:none; }
+  .profile-info-val { color:var(--ios-label)!important; font-size:15px!important; font-weight:500!important; text-align:right; }
+  .profile-hub { display:block!important; background:var(--ios-card); border-radius:20px; overflow:hidden; margin:0 0 16px!important; }
+  .profile-hub button { width:100%; border:0!important; border-radius:0!important; background:var(--ios-card)!important; padding:12px 16px!important; position:relative; }
+  .profile-hub button + button::before { content:""; position:absolute; top:0; right:0; left:62px; border-top:.5px solid var(--ios-sep); }
+  .profile-hub button::after { content:""; margin-left:auto; width:8px; height:8px; border-right:2px solid #C4C4C7; border-bottom:2px solid #C4C4C7; transform:rotate(-45deg); flex:none; }
+  .profile-hub button:hover { background:#F7F7F8!important; }
+  .profile-hub .ic { width:32px!important; height:32px!important; border-radius:8px!important; font-size:17px!important; }
+  .profile-hub b { font-weight:500!important; color:var(--ios-label)!important; }
+  .profile-hub small { color:var(--ios-label3)!important; }
+  .metrics-grid { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:8px!important; }
+  .metric-item { min-width:0!important; background:var(--ios-bg)!important; border:0!important; border-radius:14px!important; box-shadow:none!important; padding:12px 8px!important; text-align:center; }
+  .metric-val { color:var(--ios-label)!important; font-weight:700!important; font-size:22px!important; }
+  .metric-lbl { color:var(--ios-label3)!important; font-size:12px!important; line-height:1.25!important; overflow-wrap:anywhere; }
+
+  .toast { border-radius:14px!important; }
+  @media (max-width:640px) {
+    .page-heading { flex-wrap:wrap!important; }
+    .page-heading h1 { font-size:30px!important; }
+    .welcome-title { font-size:32px!important; }
+    .home-stat + .home-stat { padding-left:10px; }
+  }
 </style>
 </head>
 <body>
@@ -1435,7 +1568,7 @@
       </div>
 
       <div class="composer">
-        <div class="composer-head"><label class="composer-label" for="composerPrompt" id="composerLabel">Новый документ</label><span class="ai-status" id="composerAiStatus">Docura AI готов</span></div>
+        <div class="composer-head"><label class="composer-label" for="composerPrompt" id="composerLabel">Новый документ</label><span class="ai-status" id="composerAiStatus">Бот на связи</span></div>
         <textarea id="composerPrompt" placeholder="Опишите, какой документ вам нужен… Например: составь план урока математики для 8 класса по теме квадратных уравнений." aria-label="Опишите документ"></textarea>
         <div id="composerChipsContainer" class="composer-chips" aria-label="Типы документов">
           <button class="composer-chip" type="button" onclick="setComposerType(this,'КСП')">КСП</button>
@@ -1670,15 +1803,9 @@
           <h1 id="profilePageTitle">Личный профиль</h1>
           <p id="profilePageSubtitle">Данные педагога, специализация и статистика рабочего пространства.</p>
         </div>
-        <button onclick="openEditProfileModal()" class="btn-pill" id="btnEditProfileTop">✏️ Редактировать</button>
+        <button onclick="openEditProfileModal()" class="btn-pill" id="btnEditProfileTop" style="display:none!important">✏️ Редактировать</button>
       </header>
 
-      <div class="profile-hub" aria-label="Настройки аккаунта">
-        <button type="button" onclick="switchTab('tariffs')"><span class="ic" style="background:#EEF3FC">⭐</span><span><b class="hub-t-tariffs">Тариф и оплата</b><small class="hub-s-tariffs">PRO, MAX, оплата через Kaspi</small></span></button>
-        <button type="button" onclick="switchTab('referrals')"><span class="ic" style="background:#FDEDF3">🎁</span><span><b class="hub-t-referrals">Пригласить коллег</b><small class="hub-s-referrals">+5 документов за каждого</small></span></button>
-        <button type="button" onclick="switchTab('memory')"><span class="ic" style="background:#EAF7F1">💡</span><span><b class="hub-t-memory">Что помнит Docura</b><small class="hub-s-memory">Заметки и данные для документов</small></span></button>
-        <button type="button" onclick="switchTab('settings')"><span class="ic" style="background:#F2EEFE">⚙️</span><span><b class="hub-t-settings">Настройки</b><small class="hub-s-settings">Язык, данные аккаунта</small></span></button>
-      </div>
 
       <div class="profile-hero-card">
         <div style="display:flex; align-items:center; gap:16px;">
@@ -1724,9 +1851,16 @@
         </div>
       </div>
 
+      <div class="profile-hub" aria-label="Настройки аккаунта">
+        <button type="button" onclick="switchTab('tariffs')"><span class="ic" style="background:#EEF3FC">⭐</span><span><b class="hub-t-tariffs">Тариф и оплата</b><small class="hub-s-tariffs">PRO, MAX, оплата через Kaspi</small></span></button>
+        <button type="button" onclick="switchTab('referrals')"><span class="ic" style="background:#FDEDF3">🎁</span><span><b class="hub-t-referrals">Пригласить коллег</b><small class="hub-s-referrals">+5 документов за каждого</small></span></button>
+        <button type="button" onclick="switchTab('memory')"><span class="ic" style="background:#EAF7F1">💡</span><span><b class="hub-t-memory">Что помнит Docura</b><small class="hub-s-memory">Заметки и данные для документов</small></span></button>
+        <button type="button" onclick="switchTab('settings')"><span class="ic" style="background:#F2EEFE">⚙️</span><span><b class="hub-t-settings">Настройки</b><small class="hub-s-settings">Язык, данные аккаунта</small></span></button>
+      </div>
+
       <!-- Quick Stats Card -->
       <div class="glass-card">
-        <div style="font-size:15px; font-weight:800; color:var(--text-main); margin-bottom:12px;" id="profileStatsHeading">📊 Статистика активности</div>
+        <div style="font-size:15px; font-weight:800; color:var(--text-main); margin-bottom:12px;" id="profileStatsHeading">Статистика</div>
         <div class="metrics-grid" style="border:none; padding:0; margin:0;">
           <div class="metric-item">
             <div class="metric-val" id="profileStatDocs">0</div>
@@ -1935,7 +2069,7 @@
         <textarea id="scheduleTextInput" class="form-input" style="min-height:160px; font-family:inherit; resize:vertical;" placeholder="Пример для школы:&#10;Понедельник: 8:30 Алгебра 8А, 9:25 Геометрия 8А&#10;Вторник: 8:30 Алгебра 9Б...&#10;&#10;Или для детсада:&#10;Понедельник: 9:00 Познание, 10:00 Творчество&#10;Вторник: 9:00 Здоровье..."></textarea>
       </div>
       <div style="font-size:12px; color:var(--text-muted); margin-bottom:14px; line-height:1.4;" id="hintScheduleText">
-        Docura AI автоматически распознает занятия, время и классы/группы и распределит по дням недели.
+        Вставьте расписание текстом, и Docura сама разложит занятия по дням недели.
       </div>
       <button type="submit" id="scheduleTextSubmitBtn" class="form-btn-submit">Распознать через ИИ</button>
     </form>
@@ -2124,7 +2258,7 @@ const I18N = {
     roleTeacher: "Педагог / Учитель",
     roleEducator: "Воспитатель детсада",
     composerLabel: "Новый документ",
-    composerAiStatus: "Docura AI готов",
+    composerAiStatus: "Бот на связи",
     docPromptPlaceholderSchool: "Опишите, какой документ вам нужен… Например: составь план урока (КСП) математики для 8 класса по теме квадратных уравнений.",
     docPromptPlaceholderKg: "Опишите, какой документ вам нужен… Например: составь циклограмму на неделю для средней группы «Балапан» или конспект ОУД по развитию речи.",
     composerHint: "Запрос будет скопирован, затем откроется Telegram-бот Docura для генерации.",
@@ -2162,7 +2296,7 @@ const I18N = {
     searchStudentsPlaceholder: "Поиск…",
     emptyStudentsTitle: "В базе пока нет учеников",
     emptyStudentsTitleKg: "В базе пока нет воспитанников",
-    emptyStudentsSub: "Нажмите «+ Добавить», чтобы ИИ мог автоматически подставлять их в документы",
+    emptyStudentsSub: "Нажмите «+ Добавить», и имена будут сами подставляться в документы",
     btnAddFirstStudent: "+ Добавить первого ученика",
     btnAddFirstStudentKg: "+ Добавить первого воспитанника",
     studentCardGrade: "Класс:",
@@ -2173,9 +2307,9 @@ const I18N = {
 
     // Tab 4: Schedule / Routine
     scheduleTabTitle: "Расписание уроков",
-    scheduleTabTitleKg: "Күн тәртібі және ҰОҚ",
+    scheduleTabTitleKg: "Режим дня и ОУД",
     scheduleTabSubtitle: "Занятия по дням недели и планы для подготовки.",
-    scheduleTabSubtitleKg: "Апта күндері бойынша ұйымдастырылған іс-әрекеттер мен серуендер.",
+    scheduleTabSubtitleKg: "Организованная деятельность и прогулки по дням недели.",
     btnAddLesson: "+ Добавить",
     btnAddLessonKg: "+ Добавить",
     btnScheduleText: "✍️ Ввести текстом",
@@ -2270,11 +2404,11 @@ const I18N = {
     profileClassLabel: "Классы / Группы",
     profilePosLabel: "Должность",
     profileDirLabel: "Директор / Заведующая",
-    profileStatsTitle: "📊 Статистика активности",
+    profileStatsTitle: "Статистика",
     profileStatDocsLabel: "Документов создано",
     profileStatHoursLabel: "Сэкономлено времени",
     profileStatStudentsLabel: "В базе учеников",
-    profileStatChildrenLabel: "В базе воспитанников",
+    profileStatChildrenLabel: "Детей в базе",
 
     // Tab 9: Settings
     settingsHeading: "Настройки",
@@ -2332,7 +2466,7 @@ const I18N = {
     modalScheduleTextTitle: "Ввести расписание текстом (ИИ)",
     lblScheduleText: "Вставьте текст расписания или режима дня в любом формате:",
     scheduleTextPlaceholder: "Пример для школы:\nПонедельник: 8:30 Алгебра 8А, 9:25 Геометрия 8А\nВторник: 8:30 Алгебра 9Б...\n\nИли для детсада:\nПонедельник: 9:00 Познание, 10:00 Творчество\nВторник: 9:00 Здоровье...",
-    hintScheduleText: "Docura AI автоматически распознает занятия, время и классы/группы и распределит по дням недели.",
+    hintScheduleText: "Вставьте расписание текстом, и Docura сама разложит занятия по дням недели.",
     btnSubmitScheduleText: "Распознать через ИИ",
 
     modalScheduleUploadTitle: "Загрузить фото или файл расписания",
@@ -2419,7 +2553,7 @@ const I18N = {
     roleTeacher: "Мұғалім / Ұстаз",
     roleEducator: "Балабақша тәрбиешісі",
     composerLabel: "Жаңа құжат",
-    composerAiStatus: "Docura AI дайын",
+    composerAiStatus: "Бот байланыста",
     docPromptPlaceholderSchool: "Қандай құжат керек екенін жазыңыз… Мысалы: 8-сыныпқа алгебрадан квадрат теңдеулер бойынша ҚМЖ құрастыр.",
     docPromptPlaceholderKg: "Қандай құжат керек екенін жазыңыз… Мысалы: «Балапан» ортаңғы тобына бір апталық циклограмма немесе сөйлеуді дамыту ҰОҚ конспектісін құрастыр.",
     composerHint: "Сұраныс көшіріліп, құжатты генерациялау үшін Docura Telegram-боты ашылады.",
@@ -2457,7 +2591,7 @@ const I18N = {
     searchStudentsPlaceholder: "Іздеу…",
     emptyStudentsTitle: "Базада әзірге оқушылар жоқ",
     emptyStudentsTitleKg: "Базада әзірге тәрбиеленушілер жоқ",
-    emptyStudentsSub: "ИИ оларды құжаттарға автоматты түрде қосуы үшін «+ Қосу» түймесін басыңыз",
+    emptyStudentsSub: "«+ Қосу» түймесін басыңыз, аттар құжаттарға өздігінен қойылады",
     btnAddFirstStudent: "+ Бірінші оқушыны қосу",
     btnAddFirstStudentKg: "+ Бірінші тәрбиеленушіні қосу",
     studentCardGrade: "Сынып:",
@@ -2569,7 +2703,7 @@ const I18N = {
     profileStatDocsLabel: "Жасалған құжаттар",
     profileStatHoursLabel: "Үнемделген уақыт",
     profileStatStudentsLabel: "Базадағы оқушылар",
-    profileStatChildrenLabel: "Базадағы тәрбиеленушілер",
+    profileStatChildrenLabel: "Базадағы балалар",
 
     // Tab 9: Settings
     settingsHeading: "Баптаулар",
@@ -3585,6 +3719,8 @@ function renderProfileTab() {
   document.getElementById('valProfileSchool').textContent = u.school || '—';
   document.getElementById('valProfileSubject').textContent = isKg ? (u.age_group || '—') : (u.subject || '—');
   document.getElementById('valProfileClasses').textContent = isKg ? (u.age_group || '—') : (u.classes || '—');
+  // У воспитателя «Специализация» и «Группа» — одно и то же поле, второй раз не показываем.
+  const itemCls = document.getElementById('itemProfileClasses'); if (itemCls) itemCls.style.setProperty('display', isKg ? 'none' : 'flex', 'important');
   document.getElementById('valProfilePosition').textContent = u.position || '—';
   document.getElementById('valProfileDirector').textContent = u.director || '—';
 
@@ -3717,12 +3853,12 @@ function renderStudentsList(filter = '') {
   container.innerHTML = list.map(s => `
     <div class="student-card">
       <div class="student-main">
-        <div class="student-avatar">${isKg ? '👶' : '🎓'} ${(s.name || 'У')[0]}</div>
+        <div class="student-avatar">${esc(((s.name||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'•').toUpperCase())}</div>
         <div>
           <div class="student-name">${esc(s.name)}</div>
           <div class="student-sub">
             ${isKg 
-              ? `${i18.studentCardGroup} <b>${esc(s.class_name)}</b> · ${i18.studentCardLevel} <b>${esc(s.behavior || 'II - Средний')}</b> ${s.grades ? '· ' + esc(s.grades) : ''}` 
+              ? `${i18.studentCardGroup} <b>${esc(s.class_name)}</b> · ${i18.studentCardLevel} <b>${esc(s.behavior || 'II - Средний')}</b> ${(s.grades && !/^\s*[\{\[]\s*[\}\]]\s*$/.test(s.grades)) ? '· ' + esc(s.grades) : ''}` 
               : `${i18.studentCardGrade} <b>${esc(s.class_name)}</b> · ${i18.studentCardBehavior} ${esc(s.behavior || 'хорошее')} · ${i18.studentCardAbsences} ${s.absences || 0}`}
           </div>
         </div>
@@ -3743,7 +3879,7 @@ function documentRow(doc) {
   const title = esc(doc.doc_name || doc.title || (STATE.lang === 'kz' ? 'Құжат' : STATE.lang === 'en' ? 'Document' : 'Документ'));
   const date = esc((doc.created_at || '').slice(0, 10) || (STATE.lang === 'kz' ? 'Күні көрсетілмеген' : STATE.lang === 'en' ? 'Date not set' : 'Дата не указана'));
   const score = Number(doc.score);
-  return `<div class="home-doc-row"><span class="doc-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 13h6M9 17h6"/></svg></span><div><div class="doc-row-title">${title}</div><div class="doc-row-meta">${date} · Docura</div></div>${Number.isFinite(score) ? `<span class="doc-score">${score}/100</span>` : `<span class="doc-score">${i18.docStatusReady}</span>`}</div>`;
+  return `<div class="home-doc-row"><span class="doc-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v6h5M9 13h6M9 17h6"/></svg></span><div><div class="doc-row-title">${title}</div><div class="doc-row-meta">${date} · Docura</div></div><span class="doc-score">${i18.docStatusReady}</span></div>`;
 }
 
 function renderRecentDocuments() {
