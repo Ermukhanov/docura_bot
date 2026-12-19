@@ -119,7 +119,7 @@ class ProfileHandler:
         else:
             total_free = free_limit_for(user)
             left = max(0, total_free - (user.get("free_used", 0) or 0))
-            plan = (f"Бесплатный, осталось {left} из {total_free}" if ru else f"Тегін, {total_free} құжаттың {left} қалды")
+            plan = (f"Бесплатный, осталось {left} из {total_free}" if ru else f"тегін, {left}/{total_free} құжат қалды")
 
         lines = ["*Профиль*" if ru else "*Профиль*", ""]
         lines.append(f"*{name}*" if name else ("_Имя пока не указано_" if ru else "_Аты-жөні әлі көрсетілмеген_"))
@@ -216,9 +216,13 @@ class ProfileHandler:
 
         if data in ("prof_students", "prof_add_student", "prof_upload_students") and (not user or not user.get("subscribed")):
             await query.edit_message_text(
-                "Эта функция доступна в PRO. В PRO можно хранить группы и детей/учеников и использовать их в документах."
-                if lang == "ru" else
-                "Бұл функция PRO тарифінде қолжетімді. PRO ішінде топтар мен балаларды/оқушыларды сақтап, құжаттарда пайдалануға болады.",
+                (("Список детей группы доступен в PRO. Добавьте детей один раз, и их имена будут сами подставляться в характеристики и карты развития."
+                  if is_kg else
+                  "Список учеников доступен в PRO. Добавьте класс один раз, и имена будут сами подставляться в характеристики.")
+                 if lang == "ru" else
+                 ("Топ балаларының тізімі PRO тарифінде қолжетімді. Балаларды бір рет қосыңыз, олардың аттары мінездеме мен даму карталарына өздігінен қойылады."
+                  if is_kg else
+                  "Оқушылар тізімі PRO тарифінде қолжетімді. Сыныпты бір рет қосыңыз, аттар мінездемелерге өздігінен қойылады.")),
                 reply_markup=InlineKeyboardMarkup([
                     [InlineKeyboardButton("⭐ Посмотреть PRO" if lang == "ru" else "⭐ PRO көру", callback_data="prof_sub")],
                     [InlineKeyboardButton("Пока не нужно" if lang == "ru" else "Қазір керек емес", callback_data="menu_main")],
@@ -308,15 +312,17 @@ class ProfileHandler:
             context.user_data["step"] = "waiting_payment_receipt"
             price = TIER_PRICES[tier]
 
+            is_kg_user = user.get("role") == "kindergarten"
             tier_title = {
                 "pro": "Docura PRO",
-                "pro_promo": "Docura PRO (Акция)",
-                "max": "Docura MAX (Эксперт)",
-                "b2b": "Docura B2B MAX (Корпоративный)"
+                "pro_promo": "Docura PRO (акция)" if lang == "ru" else "Docura PRO (жеңілдік)",
+                "max": "Docura MAX",
+                "b2b": ("Docura для детского сада" if is_kg_user else "Docura для школы") if lang == "ru"
+                       else ("Балабақшаға арналған Docura" if is_kg_user else "Мектепке арналған Docura"),
             }.get(tier, "Docura PRO")
 
             promo_line_ru = f"\n🔥 Обычная цена {TIER_PRICES['pro']} тг — для вас первый месяц дешевле!\n" if tier == "pro_promo" else ""
-            promo_line_kz = f"\n🔥 Әдеттегі баға {TIER_PRICES['pro']} тг — сізге бірінші ай арзанырақ!\n" if tier == "pro_promo" else ""
+            promo_line_kz = f"\n🔥 Әдеттегі бағасы {TIER_PRICES['pro']} ₸, бірінші ай сізге арзанырақ!\n" if tier == "pro_promo" else ""
 
             text = (
                 f"💳 *{tier_title} — {price} тг/мес*\n"
@@ -327,11 +333,11 @@ class ProfileHandler:
                 f"Затем пришлите *скриншот или файл чека* — тариф активируется автоматически ✅\n\n"
                 f"_Бот сам проверит сумму и номер получателя_"
             ) if lang == "ru" else (
-                f"💳 *{tier_title} — {price} тг/ай*\n"
+                f"💳 *{tier_title} — айына {price} ₸*\n"
                 f"{promo_line_kz}\n"
-                f"*{price} тг* осы Kaspi нөміріне аударыңыз:\n"
+                f"*{price} ₸* осы Kaspi нөміріне аударыңыз:\n"
                 f"`{KASPI_NUMBER}`\n\n"
-                f"Чек скриншотын немесе файлын жіберіңіз — тариф автоматты белсендіріледі ✅"
+                f"Содан кейін чектің скриншотын немесе файлын жіберіңіз, тариф өздігінен қосылады ✅"
             )
             kb = [[BACK_BTN(lang, "prof_sub")]]
             await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode=ParseMode.MARKDOWN)
@@ -559,8 +565,7 @@ class ProfileHandler:
             cur_tier_name = TIER_NAMES.get(tier, "PRO")
             if lang == "ru":
                 text = (
-                    f"⭐ *Ваш активный тариф: Docura {cur_tier_name}*\n"
-                    f"━━━━━━━━━━━━━━━━━━━━\n\n"
+                    f"⭐ *Ваш тариф: Docura {cur_tier_name}*\n\n"
                     f"✅ Безлимитная генерация документов\n"
                     f"✅ Стандарты Министерства просвещения РК\n"
                     f"✅ Голосовой ввод и экспорт в Word (.docx)\n"
@@ -568,16 +573,15 @@ class ProfileHandler:
                 )
                 if tier in ("max", "b2b"):
                     text += (
-                        "✅ 🤖 Фоновый ИИ-мониторинг расписания 24/7\n"
-                        "✅ 📊 Доклад для завуча из рабочих чатов\n"
+                        ("✅ Напоминания по режиму дня\n✅ Отчёт для заведующей\n") if is_kg else
+                        ("✅ Уроки на завтра по расписанию\n✅ Доклад для завуча из рабочих чатов\n")
                     )
                 if tier == "b2b":
                     text += "✅ 🏢 Доступ для 25 педагогов школы/садика\n"
                 text += "\nЖелаете сменить тариф или продлить? Выберите вариант ниже:"
             else:
                 text = (
-                    f"⭐ *Сіздің белсенді тарифіңіз: Docura {cur_tier_name}*\n"
-                    f"━━━━━━━━━━━━━━━━━━━━\n\n"
+                    f"⭐ *Сіздің тарифіңіз: Docura {cur_tier_name}*\n\n"
                     f"✅ Шексіз құжат жасау\n"
                     f"✅ ҚР Оқу-ағарту министрлігінің стандарттары\n"
                     f"✅ Дауыстық енгізу және Word (.docx) экспорт\n"
@@ -585,62 +589,63 @@ class ProfileHandler:
                 )
                 if tier in ("max", "b2b"):
                     text += (
-                        "✅ 🤖 24/7 кестені ЖИ-мониторингтеу\n"
-                        "✅ 📊 Жұмыс чаттарынан оқу ісі меңгерушісіне баяндама\n"
+                        ("✅ Күн тәртібі бойынша еске салғыштар\n✅ Меңгерушіге есеп\n") if is_kg else
+                        ("✅ Кесте бойынша ертеңгі сабақтар\n✅ Жұмыс чаттарынан оқу ісі меңгерушісіне баяндама\n")
                     )
                 if tier == "b2b":
                     text += "✅ 🏢 Мектеп/балабақшаның 25 педагогына қолжетімділік\n"
                 text += "\nТарифті жаңартқыңыз келе ме? Төменнен таңдаңыз:"
         else:
+            fmt = lambda n: f"{n:,}".replace(",", " ")
             if lang == "ru":
+                docs_ru = "циклограммы, планы, карты развития" if is_kg else "КСП, отчёты, характеристики"
+                agent_ru = "напоминания по режиму дня и черновики документов заранее" if is_kg else "уроки на завтра и черновики КСП по расписанию"
+                boss_ru = "отчёт для заведующей" if is_kg else "доклад для завуча из рабочих чатов"
                 text = (
-                    f"⭐ *Тарифные планы Docura*\n"
-                    f"━━━━━━━━━━━━━━━━━━━━\n"
-                    f"Осталось бесплатных: *{free_left}/{total_free}* документов\n"
-                    f"_(приглашайте коллег через /invite и получайте +5 документов)_\n\n"
-                    f"🔹 *1. Тариф PRO* — {pro_price:,} тг/мес\n"
-                    f"• Безлимит на все КСП, отчёты, характеристики\n"
-                    f"• {db_line_ru} и голосовой ввод\n\n"
-                    f"🚀 *2. Тариф MAX (Эксперт)* — {max_price:,} тг/мес\n"
-                    f"• Всё, что в PRO +\n"
-                    f"• 🤖 Умный ИИ-агент (уроки на завтра и автогенерация КСП по расписанию)\n"
-                    f"• 📊 Сводный «Доклад для завуча» из рабочих чатов\n\n"
-                    f"🏢 *3. Корпоративный B2B MAX (Школа/Садик)* — {b2b_price:,} тг/мес\n"
-                    f"• Доступ к тарифу MAX для 25 учителей / воспитателей\n"
-                    f"• Общие документы и автоматизация расписания\n"
-                    f"• Единая база, сводные отчёты, безналичный расчёт с актами\n\n"
-                    f"👇 Выберите подходящий тариф для подключения:"
-                ).replace(",", " ")
+                    f"⭐ *Тарифы Docura*\n\n"
+                    f"Бесплатных документов осталось: *{free_left} из {total_free}*\n"
+                    f"_Пригласите коллегу и получите +5 документов._\n\n"
+                    f"*PRO* — {fmt(pro_price)} ₸ в месяц\n"
+                    f"• Без ограничений: {docs_ru}\n"
+                    f"• {db_line_ru.replace('✅ ', '')} и голосовые сообщения\n\n"
+                    f"*MAX* — {fmt(max_price)} ₸ в месяц\n"
+                    f"• Всё, что в PRO\n"
+                    f"• {agent_ru.capitalize()}\n"
+                    f"• {boss_ru.capitalize()}\n\n"
+                    f"*Для {'детского сада' if is_kg else 'школы'}* — {fmt(b2b_price)} ₸ в месяц\n"
+                    f"• MAX для 25 {'воспитателей' if is_kg else 'учителей'}, оплата по счёту\n\n"
+                    f"Выберите тариф:"
+                )
             else:
+                docs_kz = "циклограммалар, жоспарлар, даму карталары" if is_kg else "ҚМЖ, есептер, мінездемелер"
+                agent_kz = "күн тәртібі бойынша еске салғыштар және құжат жобаларын алдын ала дайындау" if is_kg else "ертеңгі сабақтар мен кесте бойынша ҚМЖ жобалары"
+                boss_kz = "меңгерушіге есеп" if is_kg else "жұмыс чаттарынан оқу ісі меңгерушісіне баяндама"
                 text = (
-                    f"⭐ *Docura тарифтік жоспарлары*\n"
-                    f"━━━━━━━━━━━━━━━━━━━━\n"
-                    f"Тегін қалды: *{free_left}/{total_free}* құжат\n"
-                    f"_(/invite арқылы әріптесіңізді шақырып, +5 құжат алыңыз)_\n\n"
-                    f"🔹 *1. PRO тарифі* — {pro_price:,} тг/ай\n"
-                    f"• Барлық ҚМЖ, есеп, мінездемелерге шексіз қолжетімділік\n"
-                    f"• {db_line_kz} және дауыстық енгізу\n\n"
-                    f"🚀 *2. MAX тарифі (Сарапшы)* — {max_price:,} тг/ай\n"
-                    f"• PRO-дағы барлық мүмкіндіктер +\n"
-                    f"• 🤖 Ақылды ЖИ-агент (кесте бойынша ертеңгі сабақтар мен ҚМЖ авто-жасау)\n"
-                    f"• 📊 Жұмыс чаттарынан меңгерушіге жиынтық баяндама\n\n"
-                    f"🏢 *3. Корпоративтік B2B MAX (Мектеп/Сад)* — {b2b_price:,} тг/ай\n"
-                    f"• Ұйымның 25 ұстазына толық MAX мүмкіндіктері\n"
-                    f"• Ортақ құжаттар және кесте автоматикасы\n"
-                    f"• Бірыңғай база, тоқсандық есептер, ресми құжаттар\n\n"
-                    f"👇 Қосылу үшін қажетті тарифті таңдаңыз:"
-                ).replace(",", " ")
+                    f"⭐ *Docura тарифтері*\n\n"
+                    f"Тегін құжаттар: *{free_left}/{total_free}* қалды\n"
+                    f"_Әріптесіңізді шақырып, +5 құжат алыңыз._\n\n"
+                    f"*PRO* — айына {fmt(pro_price)} ₸\n"
+                    f"• Шектеусіз: {docs_kz}\n"
+                    f"• {db_line_kz.replace('✅ ', '')} және дауыстық хабарламалар\n\n"
+                    f"*MAX* — айына {fmt(max_price)} ₸\n"
+                    f"• PRO-дағының бәрі\n"
+                    f"• {agent_kz[0].upper() + agent_kz[1:]}\n"
+                    f"• {boss_kz[0].upper() + boss_kz[1:]}\n\n"
+                    f"*{'Балабақша' if is_kg else 'Мектеп'} үшін* — айына {fmt(b2b_price)} ₸\n"
+                    f"• 25 {'тәрбиешіге' if is_kg else 'мұғалімге'} MAX, шот бойынша төлем\n\n"
+                    f"Тарифті таңдаңыз:"
+                )
 
         pro_btn_title = (
-            f"⭐ PRO ({pro_price} тг/мес)" if lang == "ru" else f"⭐ PRO ({pro_price} тг/ай)"
+            f"⭐ PRO — {pro_price} ₸ в месяц" if lang == "ru" else f"⭐ PRO — айына {pro_price} ₸"
         )
         if promo_available and not is_sub:
-            pro_btn_title = f"🔥 PRO акция — {pro_price} тг" if lang == "ru" else f"🔥 PRO жеңілдік — {pro_price} тг"
+            pro_btn_title = f"🔥 PRO по акции — {pro_price} ₸" if lang == "ru" else f"🔥 PRO жеңілдікпен — {pro_price} ₸"
 
         keyboard = [
             [InlineKeyboardButton(pro_btn_title, callback_data="prof_choose_pro_promo" if (promo_available and not is_sub) else "prof_choose_pro")],
-            [InlineKeyboardButton(f"🚀 MAX с ИИ-агентом ({max_price:,} тг)".replace(",", " ") if lang == "ru" else f"🚀 MAX ЖИ-агентпен ({max_price:,} тг)".replace(",", " "), callback_data="prof_choose_max")],
-            [InlineKeyboardButton(f"🏢 B2B MAX для школы/садика ({b2b_price:,} тг)".replace(",", " ") if lang == "ru" else f"🏢 Мектеп/бақшаға B2B MAX ({b2b_price:,} тг)".replace(",", " "), callback_data="prof_choose_b2b")],
+            [InlineKeyboardButton(f"🚀 MAX — {max_price:,} ₸".replace(",", " "), callback_data="prof_choose_max")],
+            [InlineKeyboardButton((f"🏢 Для {'детского сада' if is_kg else 'школы'} — {b2b_price:,} ₸" if lang == "ru" else f"🏢 {'Балабақша' if is_kg else 'Мектеп'} үшін — {b2b_price:,} ₸").replace(",", " "), callback_data="prof_choose_b2b")],
             [BACK_BTN(lang, "menu_profile")],
             [MENU_BTN(lang)],
         ]

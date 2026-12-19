@@ -276,7 +276,7 @@ TEXTS = {
         "cat_personal":  "📋 Жеке құжаттар",
 
         # ДОКУМЕНТЫ (САДИК)
-        "cat_kg_planning": "📚 Сабақтарды жоспарлау",
+        "cat_kg_planning": "📚 Жоспарлау",
         "cat_kg_reports":  "📊 Есептер",
         "cat_kg_children": "👶 Тәрбиеленушілер бойынша",
         "cat_kg_personal": "📋 Жеке құжаттар",
