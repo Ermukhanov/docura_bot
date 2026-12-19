@@ -26,69 +26,63 @@ class MainMenuHandler:
         await self._send_main_menu(chat_id, context, user_id, lang)
 
     def _build_menu_text(self, user: dict, lang: str) -> str:
+        """Главный экран: коротко и по-человечески, без рамок и россыпи эмодзи."""
+        ru = lang == "ru"
         name_parts = (user.get("name") or "").split()
         name = escape_markdown(
-            name_parts[0] if name_parts else ("коллега" if lang == "ru" else "әріптес"),
+            name_parts[0] if name_parts else ("коллега" if ru else "әріптес"),
             version=1,
         )
         is_kg = user.get("role") == "kindergarten"
-        subscribed = bool(user.get("subscribed"))
-        free_used  = user.get("free_used", 0)
+        free_used = user.get("free_used", 0) or 0
         total_free = free_limit_for(user)
-        free_left  = max(0, total_free - free_used)
+        free_left = max(0, total_free - free_used)
         bonus_docs = user.get("bonus_docs", 0) or 0
-        role_label = "Воспитатель" if is_kg else "Учитель"
-        role_label_kz = "Тәрбиеші" if is_kg else "Мұғалім"
-        org = user.get("school") or ("Детский сад" if is_kg else "Школа")
-        spec = user.get("age_group") if is_kg else user.get("subject", "")
 
-        if subscribed:
-            # Тот же тариф, что и в профиле (раньше меню всегда писало PRO, а профиль — MAX).
+        if user.get("subscribed"):
             tier = (user.get("tier") or "pro").lower()
-            if tier == "max":
-                status_line = "💎 *Docura MAX* — безлимитный доступ активен" if lang == "ru" else "💎 *Docura MAX* — шексіз қолжетімділік белсенді"
-            elif tier == "b2b":
-                status_line = "🏢 *Docura для организации* — доступ активен" if lang == "ru" else "🏢 *Мекемеге арналған Docura* — қолжетімділік белсенді"
-            else:
-                status_line = "⭐ *Docura PRO* — безлимитный доступ активен" if lang == "ru" else "⭐ *Docura PRO* — шексіз қолжетімділік белсенді"
+            tier_name = {"max": "Docura MAX", "b2b": ("Docura для организации" if ru else "Мекемеге арналған Docura")}.get(tier, "Docura PRO")
+            status_line = (f"Тариф: {tier_name}" if ru else f"Тариф: {tier_name}")
         else:
-            status_line = f"🆓 *Бесплатный доступ:* осталось *{free_left}/{total_free}* документов" if lang == "ru" else f"🆓 *Тегін қолжетімділік:* қалды *{free_left}/{total_free}* құжат"
+            status_line = (
+                f"Бесплатный доступ: осталось {free_left} из {total_free} документов" if ru
+                else f"Тегін қолжетімділік: {total_free} құжаттың {free_left} қалды"
+            )
             if bonus_docs:
-                status_line += f" (+{bonus_docs} бонус)"
+                status_line += f" (+{bonus_docs} бонус)" if ru else f" (+{bonus_docs} бонус)"
+
+        # Строка про место работы — только если человек её заполнил (без «Детский сад» / «—» по умолчанию).
+        org = escape_markdown((user.get("school") or "").strip(), version=1)
+        spec = escape_markdown(((user.get("age_group") if is_kg else user.get("subject")) or "").strip(), version=1)
+        work_line = ", ".join(x for x in (org, spec) if x)
 
         if not free_used:
-            if lang == "ru":
+            if ru:
                 return (
-                    f"✨ *Здравствуйте, {name}!* ✨\n"
-                    f"{status_line}\n\n"
-                    "Нажмите *«Создать документ»*, выберите тип и язык. Я задам несколько коротких вопросов и подготовлю Word-файл."
+                    f"*Здравствуйте, {name}!*\n\n"
+                    "Нажмите «Создать документ», выберите тип и язык. Я задам пару коротких вопросов "
+                    "и пришлю готовый Word-файл.\n\n"
+                    f"_{status_line}_"
                 )
             return (
-                f"✨ *Қош келдіңіз, {name}!* ✨\n"
-                f"{status_line}\n\n"
-                "*«Құжат жасау»* батырмасын басып, құжат түрі мен тілін таңдаңыз. Бірнеше қысқа сұрақтан кейін Word файлын дайындаймын."
+                f"*Қош келдіңіз, {name}!*\n\n"
+                "«Құжат жасау» батырмасын басып, құжат түрі мен тілін таңдаңыз. Бірнеше қысқа сұрақтан кейін "
+                "дайын Word файлын жіберемін.\n\n"
+                f"_{status_line}_"
             )
 
-        if lang == "ru":
-            return (
-                f"✨ *Здравствуйте, {name}!* ✨\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"💼 *{role_label}*: {org}\n"
-                f"📚 *{'Группа' if is_kg else 'Предмет'}*: {spec or '—'}\n"
-                f"{status_line}\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n\n"
-                f"Нажмите «Создать документ» или просто напишите, что нужно 👇"
-            )
-        else:
-            return (
-                f"✨ *Қош келдіңіз, {name}!* ✨\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"💼 *{role_label_kz}*: {org}\n"
-                f"📚 *{'Топ' if is_kg else 'Пән'}*: {spec or '—'}\n"
-                f"{status_line}\n"
-                f"━━━━━━━━━━━━━━━━━━━━\n\n"
-                f"Төмендегі бөлімді таңдаңыз немесе чатқа жазыңыз 👇"
-            )
+        lines = [f"*Здравствуйте, {name}!*" if ru else f"*Қош келдіңіз, {name}!*"]
+        if work_line:
+            lines.append(work_line)
+        lines.append("")
+        lines.append(
+            "Что подготовим сегодня? Нажмите «Создать документ» или просто напишите в чат, что нужно."
+            if ru else
+            "Бүгін не дайындаймыз? «Құжат жасау» батырмасын басыңыз немесе чатқа не керегін жазыңыз."
+        )
+        lines.append("")
+        lines.append(f"_{status_line}_")
+        return "\n".join(lines)
 
     async def _send_main_menu(self, chat_id, context, user_id, lang):
         user = await self.db.get_user(user_id) or {}
@@ -109,18 +103,14 @@ class MainMenuHandler:
         create_button = [InlineKeyboardButton("📄 " + ("Создать документ" if ru else "Құжат жасау"), callback_data="menu_create")]
         if not show_extras:
             return [create_button]
-        students = ("Воспитанники" if is_kg else "Ученики") if ru else ("Тәрбиеленушілер" if is_kg else "Оқушылар")
+        students = ("Дети группы" if is_kg else "Ученики") if ru else ("Топ балалары" if is_kg else "Оқушылар")
         return [
             create_button,
             [
-                InlineKeyboardButton("📚 " + ("Мои документы" if ru else "Құжаттарым"), callback_data="menu_history"),
+                InlineKeyboardButton("🗂 " + ("Мои документы" if ru else "Құжаттарым"), callback_data="menu_history"),
                 InlineKeyboardButton("👥 " + students, callback_data="prof_students"),
             ],
-            [
-                InlineKeyboardButton("👤 " + ("Профиль и настройки" if ru else "Профиль және баптаулар"), callback_data="menu_profile"),
-                InlineKeyboardButton("⭐ " + ("Тариф" if ru else "Тариф"), callback_data="prof_sub"),
-            ],
-            [InlineKeyboardButton("🎁 " + ("+5 документов за коллегу" if ru else "Әріптес үшін +5 құжат"), callback_data="menu_invite")],
+            [InlineKeyboardButton("👤 " + ("Профиль" if ru else "Профиль"), callback_data="menu_profile")],
         ]
 
     async def callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):

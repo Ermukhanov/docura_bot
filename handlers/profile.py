@@ -86,127 +86,98 @@ class ProfileHandler:
             return
 
         is_kg = user.get("role") == "kindergarten"
+        ru = lang == "ru"
+        text = await self._profile_text(user, user_id, lang)
+        keyboard = [
+            [InlineKeyboardButton("✏️ " + ("Изменить данные" if ru else "Деректерді өзгерту"), callback_data="prof_edit")],
+            [
+                InlineKeyboardButton("⭐ " + ("Тариф" if ru else "Тариф"), callback_data="prof_sub"),
+                InlineKeyboardButton("🎁 " + ("Пригласить коллегу" if ru else "Әріптесті шақыру"), callback_data="menu_invite"),
+            ],
+            [InlineKeyboardButton("⚙️ " + ("Настройки и помощь" if ru else "Баптаулар және көмек"), callback_data="prof_settings")],
+            [MENU_BTN(lang)],
+        ]
+        await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard), parse_mode=ParseMode.MARKDOWN)
 
-        name     = _val(user, "name")
-        school   = _val(user, "school")
-        position = _val(user, "position")
-        director = _val(user, "director")
-        is_pro   = user.get("subscribed", 0)
-        free_used = user.get("free_used", 0)
-        total_free = free_limit_for(user)
-        free_left = max(0, total_free - free_used)
-        bonus_docs = user.get("bonus_docs", 0) or 0
+    async def _profile_text(self, user, user_id, lang):
+        """Профиль как карточка: имя, место работы, тариф. Пустые поля не показываем строками «—»."""
+        from telegram.helpers import escape_markdown
+        ru = lang == "ru"
+        is_kg = user.get("role") == "kindergarten"
+        def v(key):
+            value = str(user.get(key) or "").strip()
+            return escape_markdown(value, version=1) if value else ""
+        name = v("name")
+        position = v("position") or (("Воспитатель" if ru else "Тәрбиеші") if is_kg else ("Учитель" if ru else "Мұғалім"))
+        school = v("school")
         docs_made = await self.db.count_documents(user_id)
-        saved_hours = docs_made * 0.5
-        saved_hours_text = f"{saved_hours:g}"
-
+        saved = f"{docs_made * 0.5:g}"
+        is_pro = user.get("subscribed", 0)
         tier = (user.get("tier") or ("pro" if is_pro else "free")).lower()
-        tier_title = TIER_NAMES.get(tier, "PRO")
-        tier_badge_icon = "💎" if tier == "max" else "🏢" if tier == "b2b" else "⭐"
-
         if is_pro:
-            if tier == "max":
-                sub_line = "💎 *MAX (автоматизация расписания и отчёты)* активен" if lang == "ru" else "💎 *MAX (кесте автоматикасы және есептер)* белсенді"
-            elif tier == "b2b":
-                sub_line = "🏢 *B2B Организация (Корпоративный MAX)* активен" if lang == "ru" else "🏢 *B2B Мекеме (Корпоративтік MAX)* белсенді"
-            else:
-                sub_line = "⭐ *PRO* — безлимитный доступ активен" if lang == "ru" else "⭐ *PRO* — шексіз қол жеткізу белсенді"
+            plan = {"max": "Docura MAX", "b2b": ("Docura для организации" if ru else "Мекемеге арналған Docura")}.get(tier, "Docura PRO")
         else:
-            sub_line = f"🆓 Бесплатно — осталось *{free_left}/{total_free}* документов" if lang == "ru" else f"🆓 Тегін — қалды *{free_left}/{total_free}* құжат"
-            if bonus_docs:
-                sub_line += (
-                    f"\n🎁 Из них {bonus_docs} бонусных за приглашённых друзей" if lang == "ru"
-                    else f"\n🎁 Оның ішінде {bonus_docs} шақырылған достар үшін бонус"
-                )
+            total_free = free_limit_for(user)
+            left = max(0, total_free - (user.get("free_used", 0) or 0))
+            plan = (f"Бесплатный, осталось {left} из {total_free}" if ru else f"Тегін, {total_free} құжаттың {left} қалды")
 
-        header_title_ru = f"{tier_badge_icon} {tier_title} ПРОФИЛЬ" if is_pro else "👤 МОЙ ПРОФИЛЬ"
-        header_title_kz = f"{tier_badge_icon} {tier_title} ПРОФИЛЬ" if is_pro else "👤 МЕНІҢ ПРОФИЛІМ"
-
+        lines = ["*Профиль*" if ru else "*Профиль*", ""]
+        lines.append(f"*{name}*" if name else ("_Имя пока не указано_" if ru else "_Аты-жөні әлі көрсетілмеген_"))
+        lines.append(", ".join(x for x in (position, school) if x))
         if is_kg:
-            age_group = _val(user, "age_group")
-            if lang == "ru":
-                text = (
-                    f"{header_title_ru}\n"
-                    f"{'━' * 28}\n\n"
-                    f"📛 *ФИО:* {name}\n"
-                    f"🏫 *Детский сад:* {school}\n"
-                    f"👶 *Возрастная группа:* {age_group}\n"
-                    f"💼 *Должность:* {position}\n"
-                    f"👔 *Заведующая:* {director}\n\n"
-                    f"{'━' * 28}\n"
-                    f"{sub_line}\n"
-                    f"📄 Создано документов: *{docs_made}*\n"
-                    f"⏱ Сэкономлено времени: примерно *{saved_hours_text} ч*"
-                )
-            else:
-                text = (
-                    f"{header_title_kz}\n"
-                    f"{'━' * 28}\n\n"
-                    f"📛 *Аты-жөні:* {name}\n"
-                    f"🏫 *Балабақша:* {school}\n"
-                    f"👶 *Жас тобы:* {age_group}\n"
-                    f"💼 *Лауазым:* {position}\n"
-                    f"👔 *Меңгеруші:* {director}\n\n"
-                    f"{'━' * 28}\n"
-                    f"{sub_line}\n"
-                    f"📄 Жасалған құжаттар: *{docs_made}*\n"
-                    f"⏱ Үнемделген уақыт: шамамен *{saved_hours_text} сағ*"
-                )
+            details = [
+                (("Группа" if ru else "Топ"), v("age_group")),
+                (("Заведующая" if ru else "Меңгеруші"), v("director")),
+            ]
         else:
-            subject  = _val(user, "subject")
-            classes  = _val(user, "classes")
-            is_ct    = "✅" if user.get("is_class_teacher") else "❌"
-            if lang == "ru":
-                text = (
-                    f"{header_title_ru}\n"
-                    f"{'━' * 28}\n\n"
-                    f"📛 *ФИО:* {name}\n"
-                    f"🏫 *Школа:* {school}\n"
-                    f"📚 *Предмет:* {subject}\n"
-                    f"🏷 *Классы:* {classes}\n"
-                    f"💼 *Должность:* {position}\n"
-                    f"👔 *Директор:* {director}\n"
-                    f"🏫 *Кл.рук:* {is_ct}\n\n"
-                    f"{'━' * 28}\n"
-                    f"{sub_line}\n"
-                    f"📄 Создано документов: *{docs_made}*\n"
-                    f"⏱ Сэкономлено времени: примерно *{saved_hours_text} ч*"
-                )
-            else:
-                text = (
-                    f"{header_title_kz}\n"
-                    f"{'━' * 28}\n\n"
-                    f"📛 *Аты-жөні:* {name}\n"
-                    f"🏫 *Мектеп:* {school}\n"
-                    f"📚 *Пән:* {subject}\n"
-                    f"🏷 *Сыныптар:* {classes}\n"
-                    f"💼 *Лауазым:* {position}\n"
-                    f"👔 *Директор:* {director}\n\n"
-                    f"{'━' * 28}\n"
-                    f"{sub_line}\n"
-                    f"📄 Жасалған құжаттар: *{docs_made}*\n"
-                    f"⏱ Үнемделген уақыт: шамамен *{saved_hours_text} сағ*"
-                )
+            details = [
+                (("Предмет" if ru else "Пән"), v("subject")),
+                (("Классы" if ru else "Сыныптар"), v("classes")),
+                (("Директор" if ru else "Директор"), v("director")),
+            ]
+        details = [f"{label}: {value}" for label, value in details if value]
+        if details:
+            lines.append("")
+            lines.extend(details)
+        lines.append("")
+        lines.append(f"{'Тариф' if ru else 'Тариф'}: {plan}")
+        if docs_made:
+            lines.append(
+                f"Документов создано: {docs_made}, это примерно {saved} ч сэкономленного времени" if ru
+                else f"Жасалған құжаттар: {docs_made}, шамамен {saved} сағ үнемделді"
+            )
+        missing = not (user.get("name") and user.get("school"))
+        if missing:
+            lines.append("")
+            lines.append(
+                "Заполните имя и место работы, и они будут сами подставляться в документы." if ru
+                else "Аты-жөні мен жұмыс орнын толтырыңыз, олар құжаттарға өздігінен қойылады."
+            )
+        return "\n".join(lines)
 
+    async def show_settings(self, query, user_id, lang):
+        user = await self.db.get_user(user_id) or {}
+        is_kg = user.get("role") == "kindergarten"
+        ru = lang == "ru"
         site_url = get_site_url()
         token = create_auth_token(user_id)
         webapp_url = f"{site_url}/app?tg_id={user_id}&token={token}"
-        ru = lang == "ru"
+        text = ("*Настройки и помощь*\n\nРежим дня, напоминания, язык бота и связь с нами." if ru
+                else "*Баптаулар және көмек*\n\nКүн тәртібі, еске салғыштар, бот тілі және бізбен байланыс.")
         keyboard = [
-            [InlineKeyboardButton("✏️ " + ("Редактировать профиль" if ru else "Профильді өңдеу"), callback_data="prof_edit")],
             [
-                InlineKeyboardButton("📅 " + (("Режим дня" if is_kg else "Расписание") if ru else "Кесте"), callback_data="agent_schedule"),
+                InlineKeyboardButton("📅 " + (("Режим дня" if is_kg else "Расписание") if ru else ("Күн тәртібі" if is_kg else "Кесте")), callback_data="agent_schedule"),
                 InlineKeyboardButton("🔔 " + ("Напоминания" if ru else "Еске салғыштар"), callback_data="agent_reminders"),
             ],
             [
-                InlineKeyboardButton("📱 " + ("Веб-кабинет" if ru else "Веб-кабинет"), web_app=WebAppInfo(url=webapp_url)),
                 InlineKeyboardButton("🌐 " + ("Язык бота" if ru else "Бот тілі"), callback_data="prof_lang"),
+                InlineKeyboardButton("📱 " + ("Веб-кабинет" if ru else "Веб-кабинет"), web_app=WebAppInfo(url=webapp_url)),
             ],
             [
-                InlineKeyboardButton("✉️ " + ("Поддержка" if ru else "Қолдау"), callback_data="prof_complaint"),
-                InlineKeyboardButton("❓ " + ("Инструкция" if ru else "Нұсқаулық"), callback_data="menu_help"),
+                InlineKeyboardButton("❓ " + ("Как пользоваться" if ru else "Қалай қолдану"), callback_data="menu_help"),
+                InlineKeyboardButton("✉️ " + ("Написать нам" if ru else "Бізге жазу"), callback_data="prof_complaint"),
             ],
-            [MENU_BTN(lang)],
+            [BACK_BTN(lang, "menu_profile")],
         ]
         await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard), parse_mode=ParseMode.MARKDOWN)
 
@@ -218,6 +189,10 @@ class ProfileHandler:
         user    = await self.db.get_user(user_id)
         lang    = user.get("lang", "ru") if user else "ru"
         is_kg   = (user or {}).get("role") == "kindergarten"
+
+        if data == "prof_settings":
+            await self.show_settings(query, user_id, lang)
+            return
 
         if data.startswith("student_beh_"):
             # Кнопки выбора поведения (раньше _beh_*: callback не подходил ни под один
