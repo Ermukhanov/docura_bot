@@ -2014,6 +2014,21 @@ class DocumentHandler:
         score   = 0
         attempts = 0
         cycle_grid = None
+        perspective = None
+        if doc_type == "kg_perspective_plan":
+            # Перспективный план — таблица по форме приказа №130: виды ОД по возрасту + задачи на месяц.
+            from handlers import perspective_form
+            try:
+                p_prompt, p_ods = perspective_form.build_prompt(answers, doc_lang)
+                async with typing_action(context.bot, user_id):
+                    p_msg = await client.messages.create(model=GEN_MODEL, max_tokens=6000, messages=[{"role": "user", "content": p_prompt}])
+                perspective = perspective_form.parse_ai(p_msg.content[0].text if p_msg.content else "", p_ods)
+            except Exception as exc:
+                print(f"Perspective plan failed: {exc}")
+            if perspective:
+                result = perspective_form.plan_text(perspective, p_ods)
+                score = 90
+                attempts = 2
         if doc_type == KINDERGARTEN_CYCLE_SCHEDULE:
             # Циклограмма собирается таблицей: просим у ИИ конкретный план по дням и блокам,
             # а не общий текст (раньше текст ИИ не попадал в файл — ячейки были шаблонными).
@@ -2104,6 +2119,8 @@ class DocumentHandler:
             word_data.setdefault("educator_name", user.get("name") or "")
             if cycle_grid:
                 word_data["grid"] = cycle_grid
+            if perspective:
+                word_data["plan"] = perspective
             filename = generate_word(
                 result,
                 doc_name,
@@ -2111,6 +2128,7 @@ class DocumentHandler:
                 director_name=user.get("director") or "",
                 cycle_data=word_data if doc_type == KINDERGARTEN_CYCLE_SCHEDULE else None,
                 monitoring_data=word_data if doc_type == "kg_individual_development_card" else None,
+                perspective_data=word_data if perspective else None,
                 registry_doc_type=doc_type,
                 lang=doc_lang,
             )

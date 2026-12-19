@@ -177,7 +177,7 @@ def validate_cycle_schedule_data(data: dict) -> list[str]:
     return [label for key, label in labels.items() if not str(data.get(key, "")).strip()]
 
 
-def generate_word(content: str, title: str, teacher_name: str = "", director_name: str = "", cycle_data: dict | None = None, monitoring_data: dict | None = None, registry_doc_type: str = "", lang: str = "ru") -> str:
+def generate_word(content: str, title: str, teacher_name: str = "", director_name: str = "", cycle_data: dict | None = None, monitoring_data: dict | None = None, registry_doc_type: str = "", lang: str = "ru", perspective_data: dict | None = None) -> str:
     """
     Генерирует красивый Word документ по стандартам РК.
     Возвращает путь к .docx файлу.
@@ -204,7 +204,7 @@ def generate_word(content: str, title: str, teacher_name: str = "", director_nam
             section.right_margin  = Cm(2.0)
             section.top_margin    = Cm(1.0)
             section.bottom_margin = Cm(1.5)
-        elif cycle_data:
+        elif cycle_data or perspective_data:
             # Таблица 6 столбцов × 23 строки: узкие поля, чтобы текст помещался
             section.left_margin   = Cm(1.5)
             section.right_margin  = Cm(1.0)
@@ -230,7 +230,7 @@ def generate_word(content: str, title: str, teacher_name: str = "", director_nam
 
     # Бренд Docura сохраняется только в метаданных файла.
 
-    if not is_dev_card and not cycle_data:  # у циклограммы свой официальный заголовок
+    if not is_dev_card and not cycle_data and not perspective_data:  # у официальных форм свой заголовок
         # ── ЗАГОЛОВОК ДОКУМЕНТА ───────────────────────────
         _para(doc, title.upper(),
               align=WD_ALIGN_PARAGRAPH.CENTER,
@@ -246,6 +246,8 @@ def generate_word(content: str, title: str, teacher_name: str = "", director_nam
         _add_development_monitoring(doc, monitoring_data or {})
     elif cycle_data:
         _add_kindergarten_cycle_schedule(doc, cycle_data)
+    elif perspective_data:
+        _add_perspective_plan(doc, perspective_data)
     else:
         _parse_content(doc, re.sub(r"\n\s*\n(\s*\n)+", "\n\n", _strip_none_values(_strip_repeated_title(content, title))).strip("\n"))
 
@@ -413,6 +415,69 @@ def _add_kindergarten_cycle_schedule(doc, data: dict):
                 p.paragraph_format.space_after = Pt(0)
                 p.paragraph_format.space_before = Pt(0)
 
+
+
+def _add_perspective_plan(doc, data: dict):
+    """Перспективный план по форме приказа МП РК №130: Месяц | ОД | Задачи."""
+    from handlers import perspective_form as pf
+    lang = data.get("lang", "ru")
+    fl = pf.form_lang(lang)
+    H = pf.HEADER[fl]
+    group = _clean(data.get("age_group")) or "________________"
+    month = _clean(data.get("month")) or "________________"
+    age = pf.age_from_group(group)
+    ods = pf.od_for_age(age, lang)
+    plan = data.get("plan") if isinstance(data.get("plan"), dict) else {"tasks": {}}
+
+    _para(doc, H["title"].format(year=pf.school_year(month)).upper(), align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size=13, color=NAVY, space_after=0)
+    _para(doc, H["sub"], align=WD_ALIGN_PARAGRAPH.CENTER, italic=True, size=10, space_after=6)
+    for label, text in [(H["org"], _clean(data.get("organization")) or "________________"), (H["group"], group),
+                        (H["age"], pf.age_label(age, lang)), (H["period"], month)]:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(0)
+        _run(p, label + ": ", bold=True, size=10, color=NAVY)
+        _run(p, text, size=10)
+    doc.add_paragraph().paragraph_format.space_after = Pt(2)
+
+    table = doc.add_table(rows=1 + len(ods), cols=3)
+    table.style = "Table Grid"
+    table.autofit = False
+    widths = [Cm(2.6), Cm(5.0), Cm(19.6)]
+    for gc, w in zip(table._tbl.tblGrid.findall(qn("w:gridCol")), widths):
+        gc.set(qn("w:w"), str(int(w.twips)))
+    for row in table.rows:
+        cant = OxmlElement("w:cantSplit")
+        cant.set(qn("w:val"), "true")
+        row._tr.get_or_add_trPr().append(cant)
+        for cell, w in zip(row.cells, widths):
+            cell.width = w
+    for c, text in enumerate(H["cols"]):
+        cell = table.rows[0].cells[c]
+        _set_cell_color(cell, NAVY_HEX)
+        _set_cell_borders(cell, NAVY_HEX)
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _run(p, text, bold=True, size=10, color=WHITE)
+    hdr = OxmlElement("w:tblHeader")
+    hdr.set(qn("w:val"), "true")
+    table.rows[0]._tr.get_or_add_trPr().append(hdr)
+
+    month_cell = table.rows[1].cells[0].merge(table.rows[len(ods)].cells[0])
+    _set_cell_borders(month_cell)
+    month_cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    _run(month_cell.paragraphs[0], re.sub(r"\s*20\d\d.*$", "", month).strip() or month, bold=True, size=10, color=NAVY)
+    for i, (key, name) in enumerate(ods, start=1):
+        row = table.rows[i]
+        _set_cell_color(row.cells[1], LIGHT_BLUE_HEX)
+        for cell in row.cells[1:]:
+            _set_cell_borders(cell)
+        _run(row.cells[1].paragraphs[0], name, bold=True, size=10, color=NAVY)
+        _run(row.cells[2].paragraphs[0], plan["tasks"].get(key) or pf.FALLBACK[fl], size=10)
+    for row in table.rows:
+        for cell in row.cells:
+            for p in cell.paragraphs:
+                p.paragraph_format.line_spacing = 1.0
+                p.paragraph_format.space_after = Pt(0)
 
 
 def _infer_birth_and_age(child_entry, data: dict, group_str: str, lang: str, idx: int) -> tuple[str, str, str, str]:
