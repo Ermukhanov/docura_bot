@@ -62,7 +62,7 @@ DOC_QUESTIONS = {
             {"key": "key_points",    "q": "🔑 Ключевые моменты?\n\n_Или напишите «автоматически»_"},
         ],
         "monthly_report": [
-            {"key": "period",      "q": "📅 За какой период?\n\n_Пример: Октябрь 2024_"},
+            {"key": "period",      "q": "📅 За какой период?\n\n_Пример: Декабрь 2026_"},
             {"key": "classes",     "q": "🏫 Классы?\n\n_Пример: 7А, 8Б, 9В_"},
             {"key": "performance", "q": "📊 Успеваемость?\n\n_Пример: 7А — 65%/90%, 8Б — 70%/95%\n(% качества / % успеваемости)_"},
             {"key": "extra",       "q": "🏆 Внеклассные мероприятия, олимпиады?\n\n_Если нет — напишите «нет»_"},
@@ -96,7 +96,7 @@ DOC_QUESTIONS = {
         ],
         "absence_cert": [
             {"key": "student_name",  "q": "👤 ФИО ученика и класс?"},
-            {"key": "absence_dates", "q": "📅 Даты отсутствия?\n\n_Пример: 14-16 октября 2024_"},
+            {"key": "absence_dates", "q": "📅 Даты отсутствия?\n\n_Пример: 14-16 января 2027_"},
             {"key": "reason",        "q": "❓ Причина?\n\n_Пример: болезнь (справка есть)_"},
         ],
         "discipline_act": [
@@ -116,10 +116,10 @@ DOC_QUESTIONS = {
         ],
         "vacation_request": [
             {"key": "vacation_type", "q": "🏖 Выберите вид отпуска:\n\n1 — Ежегодный трудовой, 56 дней\n2 — За свой счёт\n3 — Учебный отпуск\n\n_Пример: 1_"},
-            {"key": "dates",         "q": "📅 Даты?\n\n_Пример: с 01.07.2025 по 25.08.2025_"},
+            {"key": "dates",         "q": "📅 Даты?\n\n_Пример: с 01.07.2027 по 25.08.2027_"},
         ],
         "explanation": [
-            {"key": "absence_date", "q": "📅 Дата отсутствия или опоздания?\n\n_Пример: 15 октября 2024_"},
+            {"key": "absence_date", "q": "📅 Дата отсутствия или опоздания?\n\n_Пример: 15 января 2027_"},
             {"key": "reason",       "q": "❓ Причина?\n\n_Пример: болезнь, задержка транспорта_"},
             {"key": "documents",    "q": "📎 Есть подтверждающие документы?\n\n_Если нет — напишите «нет»_"},
         ],
@@ -132,7 +132,7 @@ DOC_QUESTIONS = {
         # ── ДОКУМЕНТЫ ДЛЯ САДИКА ──
         "kg_thematic_plan": [
             {"key": "age_group",  "q": "👶 Возрастная группа?\n\n_Пример: средняя группа (4-5 лет)_"},
-            {"key": "month",      "q": "📅 На какой месяц?\n\n_Пример: Ноябрь 2024_"},
+            {"key": "month",      "q": "📅 На какой месяц?\n\n_Пример: Январь 2027_"},
             {"key": "topics",     "q": "📋 Темы недель через запятую\n\n_Или напишите «по программе»_"},
         ],
         "kg_activity_summary": [
@@ -142,7 +142,7 @@ DOC_QUESTIONS = {
         ],
         "kg_perspective_plan": [
             {"key": "age_group", "q": "👶 Возрастная группа?"},
-            {"key": "month",     "q": "📅 На какой месяц?\n\n_Пример: Ноябрь 2024_"},
+            {"key": "month",     "q": "📅 На какой месяц?\n\n_Пример: Январь 2027_"},
             {"key": "events",    "q": "🎉 Ключевые мероприятия месяца через запятую?\n\n_Или напишите «автоматически»_"},
         ],
         "kg_matinee_script": [
@@ -153,7 +153,7 @@ DOC_QUESTIONS = {
             {"key": "props",     "q": "🎁 Нужный реквизит?\n\n_Или напишите «автоматически»_"},
         ],
         "kg_monthly_report": [
-            {"key": "period",    "q": "📅 За какой период?\n\n_Пример: Октябрь 2024_"},
+            {"key": "period",    "q": "📅 За какой период?\n\n_Пример: Декабрь 2026_"},
             {"key": "age_group", "q": "👶 Группа?\n\n_Пример: старшая группа «Ромашка»_"},
             {"key": "progress",  "q": "📊 Освоение программы детьми (кратко)?\n\n_Пример: большинство детей усвоили материал по ФЭМП_"},
             {"key": "extra",     "q": "🏆 Мероприятия, утренники, конкурсы?\n\n_Если нет — напишите «нет»_"},
@@ -165,7 +165,7 @@ DOC_QUESTIONS = {
             {"key": "results",   "q": "📈 Общий результат по группе?\n\n_Пример: 18 детей — высокий уровень, 6 — средний, 1 — низкий_"},
         ],
         "kg_child_characteristic": [
-            {"key": "student_name", "q": "👤 Имя ребёнка, возраст, группа?\n\n_Или выберите из базы ниже_"},
+            {"key": "student_name", "q": "👤 Имя ребёнка, возраст, группа?\n\n_Пример: Данияр К., 5 лет, средняя группа «Солнышко»_"},
             {"key": "performance",  "q": "📊 Освоение программы?\n\n_Пример: хорошо усваивает материал_"},
             {"key": "behavior",     "q": "😊 Поведение и характер?\n\n_Пример: общительный, любознательный_"},
             {"key": "activities",   "q": "🏆 Достижения, участие в утренниках?\n\n_Если нет — напишите «нет»_"},
@@ -183,7 +183,7 @@ DOC_QUESTIONS = {
         ],
         "kg_vacation_request": [
             {"key": "vacation_type", "q": "🏖 Выберите вид отпуска:\n\n1 — Ежегодный трудовой\n2 — За свой счёт\n\n_Пример: 1_"},
-            {"key": "dates",         "q": "📅 Даты?\n\n_Пример: с 01.07.2025 по 25.08.2025_"},
+            {"key": "dates",         "q": "📅 Даты?\n\n_Пример: с 01.07.2027 по 25.08.2027_"},
         ],
         "kg_explanation": [
             {"key": "absence_date", "q": "📅 Дата отсутствия или опоздания?"},
@@ -198,7 +198,7 @@ DOC_QUESTIONS = {
 
         # ── ОБЩИЕ ДОКУМЕНТЫ (доступны и школе, и саду) ──
         "parent_work_plan": [
-            {"key": "period",  "q": "📅 На какой период план?\n\n_Пример: 2024-2025 учебный год_"},
+            {"key": "period",  "q": "📅 На какой период план?\n\n_Пример: 2026-2027 учебный год_"},
             {"key": "group",   "q": "🏷 Класс/группа?"},
             {"key": "topics",  "q": "📋 Темы собраний по месяцам?\n\n_Или напишите «автоматически»_"},
         ],
@@ -242,17 +242,17 @@ DOC_QUESTIONS = {
             {"key": "goals",         "q": "🎯 Оқу мақсаттарын білесіз бе? Иә болса — жазыңыз.\n\n_Білмесеңіз, «автоматты» деп жазыңыз_"},
         ],
         "monthly_report": [
-            {"key": "period",      "q": "📅 Қандай кезең?\n\n_Мысалы: Қазан 2024_"},
+            {"key": "period",      "q": "📅 Қандай кезең?\n\n_Мысалы: Желтоқсан 2026_"},
             {"key": "classes",     "q": "🏫 Сыныптар?\n\n_Мысалы: 7А, 8Б, 9В_"},
             {"key": "performance", "q": "📊 Үлгерім?\n\n_Мысалы: 7А — 65%/90%_"},
             {"key": "extra",       "q": "🏆 Сыныптан тыс іс-шаралар?\n\n_Жоқ болса «жоқ» деп жазыңыз_"},
         ],
         "vacation_request": [
             {"key": "vacation_type", "q": "🏖 Демалыс түрін таңдаңыз:\n\n1 — Жыл сайынғы еңбек демалысы, 56 күн\n2 — Жалақысыз демалыс\n3 — Оқу демалысы\n\n_Мысалы: 1_"},
-            {"key": "dates",         "q": "📅 Күндері?\n\n_Мысалы: 01.07.2025-тен 25.08.2025-ке дейін_"},
+            {"key": "dates",         "q": "📅 Күндері?\n\n_Мысалы: 01.07.2027-ден 25.08.2027-ге дейін_"},
         ],
         "explanation": [
-            {"key": "absence_date", "q": "📅 Болмаған күн?\n\n_Мысалы: 2024 жылғы 15 қазан_"},
+            {"key": "absence_date", "q": "📅 Болмаған күн?\n\n_Мысалы: 2027 жылғы 15 қаңтар_"},
             {"key": "reason",       "q": "❓ Себебі?\n\n_Мысалы: ауырып қалу_"},
             {"key": "documents",    "q": "📎 Растайтын құжаттар?\n\n_Жоқ болса «жоқ»_"},
         ],
@@ -332,53 +332,53 @@ DOC_QUESTIONS = {
             {"key": "goals",     "q": "🎯 Сабақтың мақсаты немесе «автоматты»?"},
         ],
         "kg_perspective_plan": [
-            {"key": "age_group", "q": "👶 Жас тобы?"},
-            {"key": "month",     "q": "📅 Қандай ай?"},
+            {"key": "age_group", "q": "👶 Жас тобы?\n\n_Мысалы: ортаңғы топ (4-5 жас)_"},
+            {"key": "month",     "q": "📅 Қандай ай?\n\n_Мысалы: Қаңтар 2027_"},
             {"key": "events",    "q": "🎉 Айдың негізгі іс-шаралары?\n\n_Немесе «автоматты»_"},
         ],
         "kg_matinee_script": [
             {"key": "theme",     "q": "🎭 Мерекенің тақырыбы?\n\n_Мысалы: Жаңа жыл, Наурыз_"},
-            {"key": "age_group", "q": "👶 Жас тобы?"},
-            {"key": "date",      "q": "📅 Күні?"},
-            {"key": "roles",     "q": "🎬 Рөлдер мен қатысушылар?"},
+            {"key": "age_group", "q": "👶 Жас тобы?\n\n_Мысалы: ортаңғы топ (4-5 жас)_"},
+            {"key": "date",      "q": "📅 Күні?\n\n_Мысалы: 26 желтоқсан, 10:00_"},
+            {"key": "roles",     "q": "🎬 Рөлдер мен қатысушылар?\n\n_Мысалы: Аяз Ата — тәрбиеші, Ақшақар — музыка жетекшісі_"},
             {"key": "props",     "q": "🎁 Керекті реквизит?\n\n_Немесе «автоматты»_"},
         ],
         "kg_monthly_report": [
-            {"key": "period",    "q": "📅 Қандай кезең?"},
-            {"key": "age_group", "q": "👶 Топ?"},
-            {"key": "progress",  "q": "📊 Балалардың бағдарламаны меңгеруі?"},
+            {"key": "period",    "q": "📅 Қандай кезең?\n\n_Мысалы: Желтоқсан 2026_"},
+            {"key": "age_group", "q": "👶 Топ?\n\n_Мысалы: «Күншуақ» ересек тобы_"},
+            {"key": "progress",  "q": "📊 Балалардың бағдарламаны меңгеруі (қысқаша)?\n\n_Мысалы: балалардың көбі бағдарламаны меңгерді_"},
             {"key": "extra",     "q": "🏆 Іс-шаралар, мерекелер?\n\n_Жоқ болса «жоқ»_"},
         ],
         "kg_monitoring": [
-            {"key": "age_group", "q": "👶 Жас тобы?"},
+            {"key": "age_group", "q": "👶 Жас тобы?\n\n_Мысалы: ортаңғы топ (4-5 жас)_"},
             {"key": "period",    "q": "📅 Қандай ай/кезең?"},
             {"key": "skills",    "q": "📊 Қандай дағдылар бойынша?\n\n_Немесе «автоматты»_"},
             {"key": "results",   "q": "📈 Топ бойынша нәтиже?"},
         ],
         "kg_child_characteristic": [
-            {"key": "student_name", "q": "👤 Баланың аты, жасы, тобы?"},
-            {"key": "performance",  "q": "📊 Бағдарламаны меңгеруі?"},
-            {"key": "behavior",     "q": "😊 Мінез-құлқы?"},
+            {"key": "student_name", "q": "👤 Баланың аты, жасы, тобы?\n\n_Мысалы: Данияр Қ., 5 жас, «Күншуақ» ортаңғы тобы_"},
+            {"key": "performance",  "q": "📊 Бағдарламаны меңгеруі?\n\n_Мысалы: материалды жақсы меңгереді_"},
+            {"key": "behavior",     "q": "😊 Мінез-құлқы?\n\n_Мысалы: ашық, ізденімпаз_"},
             {"key": "activities",   "q": "🏆 Жетістіктері?\n\n_Жоқ болса «жоқ»_"},
-            {"key": "purpose",      "q": "📋 Мінездеме мақсаты?"},
+            {"key": "purpose",      "q": "📋 Мінездеме мақсаты?\n\n_Мысалы: психологқа, талап ету орны бойынша_"},
         ],
         "kg_parent_letter": [
             {"key": "student_name", "q": "👤 Баланың аты және тобы?"},
-            {"key": "topic",        "q": "📋 Хат тақырыбы?"},
-            {"key": "details",      "q": "📝 Мәліметтер?"},
+            {"key": "topic",        "q": "📋 Хат тақырыбы?\n\n_Мысалы: бейімделу, мінез-құлық, жетістіктер_"},
+            {"key": "details",      "q": "📝 Хатта не айту керек?\n\n_Мысалы: бала белсенді болды, үйде өлең қайталауды сұраймыз_"},
         ],
         "kg_absence_cert": [
             {"key": "student_name",  "q": "👤 Баланың аты және тобы?"},
-            {"key": "absence_dates", "q": "📅 Болмаған күндер?"},
-            {"key": "reason",        "q": "❓ Себебі?"},
+            {"key": "absence_dates", "q": "📅 Болмаған күндер?\n\n_Мысалы: 14-16 қаңтар 2027_"},
+            {"key": "reason",        "q": "❓ Себебі?\n\n_Мысалы: ауырды (анықтама бар)_"},
         ],
         "kg_vacation_request": [
             {"key": "vacation_type", "q": "🏖 Демалыс түрін таңдаңыз:\n\n1 — Жыл сайынғы еңбек демалысы\n2 — Жалақысыз демалыс\n\n_Мысалы: 1_"},
-            {"key": "dates",         "q": "📅 Күндері?"},
+            {"key": "dates",         "q": "📅 Күндері?\n\n_Мысалы: 01.07.2027-ден 25.08.2027-ге дейін_"},
         ],
         "kg_explanation": [
             {"key": "absence_date", "q": "📅 Болмаған күн?"},
-            {"key": "reason",       "q": "❓ Себебі?"},
+            {"key": "reason",       "q": "❓ Себебі?\n\n_Мысалы: ауырды (анықтама бар)_"},
             {"key": "documents",    "q": "📎 Растайтын құжаттар?\n\n_Жоқ болса «жоқ»_"},
         ],
         "kg_announcement": [
@@ -434,10 +434,10 @@ DOC_QUESTIONS = {
         ],
         "vacation_request": [
             {"key": "vacation_type", "q": "🏖 Type of leave?\n\n1️⃣ Annual leave\n2️⃣ Unpaid leave\n3️⃣ Study leave"},
-            {"key": "dates",         "q": "📅 Dates?\n\n_Example: from 01.07.2025 to 25.08.2025_"},
+            {"key": "dates",         "q": "📅 Dates?\n\n_Example: from 01.07.2027 to 25.08.2027_"},
         ],
         "explanation": [
-            {"key": "absence_date", "q": "📅 Date of absence?\n\n_Example: October 15, 2024_"},
+            {"key": "absence_date", "q": "📅 Date of absence?\n\n_Example: January 15, 2027_"},
             {"key": "reason",       "q": "❓ Reason?\n\n_Example: illness, transport delay_"},
             {"key": "documents",    "q": "📎 Supporting documents?\n\n_If none — write «none»_"},
         ],
@@ -686,13 +686,13 @@ def _doc_lang_name(doc_lang):
 def _monitoring_data_prompt(lang):
     messages = {
         "ru": (
-            "Есть реальные наблюдения по ребёнку? Для заполнения отправь 5 строк в таком порядке: "
+            "Есть реальные наблюдения по ребёнку? Для заполнения отправьте 5 строк в таком порядке: "
             "физические качества, коммуникативные навыки, познавательные и интеллектуальные навыки, "
             "творческие навыки и исследовательская деятельность, социально-эмоциональные навыки. "
-            "В каждой строке укажи 4 значения через |: первичное наблюдение (октябрь–декабрь) | "
+            "В каждой строке укажите 4 значения через |: первичное наблюдение (октябрь–декабрь) | "
             "промежуточное (февраль–апрель) | итоговое (июнь–август) | уровень I/II/III.\n"
             "ФИО, год рождения, возраст и группу можно указать отдельными строками, например «ФИО: ...». "
-            "Неизвестные поля оставь пустыми."
+            "Неизвестные поля оставьте пустыми."
         ),
         "kz": (
             "Бала бойынша нақты бақылауларыңыз бар ма? Толтыру үшін осы ретпен 5 жол жіберіңіз: "
@@ -728,6 +728,45 @@ def _monitoring_data_prompt(lang):
     return text, keyboard
 
 
+def _monitoring_data_input_prompt(lang):
+    """Экран ввода наблюдений: понятный пример и без повторной кнопки «Отправить»."""
+    text = {
+        "ru": (
+            "✍️ Напишите одним сообщением 5 строк — по одной на каждую область:\n\n"
+            "1. Физическое развитие\n2. Общение\n3. Познавательное развитие\n"
+            "4. Творчество\n5. Социально-эмоциональное развитие\n\n"
+            "Пример:\n"
+            "Данияр К.\n"
+            "бегает и прыгает на двух ногах\n"
+            "говорит предложениями, задаёт вопросы\n"
+            "считает до 5, знает основные цвета\n"
+            "с интересом рисует и лепит\n"
+            "играет с детьми, делится игрушками\n\n"
+            "Первую строку с именем можно не писать. Если ведёте мониторинг по периодам, "
+            "в строке можно указать 4 значения через |: первичный | промежуточный | итоговый | уровень."
+        ),
+        "kz": (
+            "✍️ Бір хабарламамен 5 жол жазыңыз — әр салаға бір жолдан:\n\n"
+            "1. Физикалық даму\n2. Қарым-қатынас\n3. Танымдық даму\n"
+            "4. Шығармашылық\n5. Әлеуметтік-эмоциялық даму\n\n"
+            "Мысалы:\n"
+            "Данияр К.\n"
+            "жүгіреді, екі аяқпен секіреді\n"
+            "сөйлеммен сөйлейді, сұрақ қояды\n"
+            "5-ке дейін санайды, түстерді біледі\n"
+            "қызығып сурет салады, мүсіндейді\n"
+            "балалармен ойнайды, ойыншықпен бөліседі\n\n"
+            "Аты-жөні жазылған бірінші жолды жазбауға болады. Кезеңдер бойынша жүргізсеңіз, "
+            "жолда | арқылы 4 мән көрсетуге болады: бастапқы | аралық | қорытынды | деңгей."
+        ),
+    }.get(lang) or "✍️ Send 5 lines in one message, one per area: physical, communication, cognitive, creative, social-emotional."
+    labels = {"ru": ("Сделать пустой бланк", "Отмена"), "kz": ("Бос бланк жасау", "Бас тарту")}.get(lang, ("Create blank form", "Cancel"))
+    return text, InlineKeyboardMarkup([
+        [InlineKeyboardButton(labels[0], callback_data="doc_monitoring_data_no")],
+        [InlineKeyboardButton(labels[1], callback_data="doc_cancel")],
+    ])
+
+
 def _parse_monitoring_submission(text):
     field_labels = {
         "child_name": {"фио", "фио ребёнка", "фио ребенка", "аты-жөні", "баланың аты-жөні", "name"},
@@ -738,6 +777,7 @@ def _parse_monitoring_submission(text):
     label_to_key = {label: key for key, labels in field_labels.items() for label in labels}
     answers = {}
     rows = []
+    plain = []
     for line in text.splitlines():
         if ":" in line:
             label, value = line.split(":", 1)
@@ -750,6 +790,16 @@ def _parse_monitoring_submission(text):
             if ":" in cells[0]:
                 cells[0] = cells[0].split(":", 1)[1].strip()
             rows.append(cells[:4])
+        elif line.strip():
+            plain.append(line.strip().lstrip("-•–—0123456789.) ").strip())
+    # Простой формат для телефона: 5 строк обычным текстом, по одной на область
+    # (без «|»). Текст становится первичным наблюдением, остальные колонки пустые.
+    plain = [p for p in plain if p]
+    if not rows and len(plain) in (5, 6):
+        if len(plain) == 6:
+            answers.setdefault("child_name", plain[0])
+            plain = plain[1:]
+        rows = [[p, "", "", ""] for p in plain]
     answers["rows"] = rows
     return answers
 
@@ -899,7 +949,7 @@ class DocumentHandler:
             mode = data.rsplit("_", 1)[-1]
             context.user_data["step"] = f"template_{mode}"
             prompt = {
-                "word": "Отправь Word-файл .docx, который принимает твой методист",
+                "word": "Отправьте Word-файл .docx, который принимает ваш методист",
                 "photo": "Отправьте фото документа — я распознаю его текст.",
                 "text": "Вставьте текст документа одним сообщением.",
             }[mode] if lang == "ru" else {
@@ -965,7 +1015,7 @@ class DocumentHandler:
             return
         if data == "doc_monitoring_data_yes":
             context.user_data["step"] = "monitoring_data"
-            prompt, keyboard = _monitoring_data_prompt(lang)
+            prompt, keyboard = _monitoring_data_input_prompt(lang)
             await query.edit_message_text(prompt, reply_markup=keyboard)
             return
         if data == "doc_monitoring_data_no":
@@ -1156,7 +1206,7 @@ class DocumentHandler:
         for st in shown[:40]:
             rows.append([InlineKeyboardButton(f"👤 {st['name']} ({st['class_name']})", callback_data=f"gen_student_{st['id']}")])
         if cls is not None and len(classes) > 1:
-            rows.append([InlineKeyboardButton("← " + ("Другой класс" if lang == "ru" else "Басқа сынып"), callback_data="gen_stcls_all")])
+            rows.append([InlineKeyboardButton("← " + ("Назад к списку" if lang == "ru" else "Тізімге оралу"), callback_data="gen_stcls_all")])
         rows.append(manual)
         return InlineKeyboardMarkup(rows)
 
@@ -1323,7 +1373,7 @@ class DocumentHandler:
         questions.extend([
             {"key": "period", "q": "На какую неделю или даты нужна циклограмма?" if lang == "ru" else "Қай аптаға немесе қай күндерге керек?"},
             {"key": "week_topic", "q": "Какая тема недели? Например: Домашние животные, Лето, Транспорт" if lang == "ru" else "Аптаның тақырыбы қандай? Мысалы: Үй жануарлары, Жаз, Көлік"},
-            {"key": "events", "q": "Есть обязательные занятия, праздники или мероприятия на этой неделе? Если нет, напиши: нет" if lang == "ru" else "Осы аптада міндетті сабақтар, мерекелер немесе іс-шаралар бар ма? Егер жоқ болса, «жоқ» деп жазыңыз"},
+            {"key": "events", "q": "Есть обязательные занятия, праздники или мероприятия на этой неделе? Если нет, напишите: нет" if lang == "ru" else "Осы аптада міндетті сабақтар, мерекелер немесе іс-шаралар бар ма? Егер жоқ болса, «жоқ» деп жазыңыз"},
         ])
         questions = limit_first_document_questions(
             KINDERGARTEN_CYCLE_SCHEDULE,
@@ -1544,7 +1594,7 @@ class DocumentHandler:
             parsed = _parse_monitoring_submission(text)
             if len(parsed["rows"]) != 5:
                 retry_text = {
-                    "ru": "Не получилось распознать 5 строк наблюдений. Отправь ровно 5 строк, по одной на каждую область, по 4 значения через |.",
+                    "ru": "Не получилось распознать 5 строк наблюдений. Пришлите одним сообщением ровно 5 строк — по одной на каждую область развития (пример есть в сообщении выше).",
                     "kz": "Бақылаудың 5 жолын тану мүмкін болмады. Әр салаға бір жолдан, | арқылы 4 мәнмен, дәл 5 жол жіберіңіз.",
                     "en": "I couldn't read 5 observation rows. Send exactly 5 lines, one per area, with 4 values separated by |.",
                 }.get(lang, "Send exactly 5 observation rows with 4 values separated by |.")
@@ -1576,7 +1626,7 @@ class DocumentHandler:
         document = message.document
         name = document.file_name or "template.docx"
         if not name.lower().endswith(".docx"):
-            await message.reply_text("Нужен Word-файл в формате .docx. Отправь образец еще раз" if lang == "ru" else "Word .docx форматындағы файл қажет. Үлгіні қайта жіберіңіз")
+            await message.reply_text("Нужен Word-файл в формате .docx. Отправьте образец ещё раз" if lang == "ru" else "Word .docx форматындағы файл қажет. Үлгіні қайта жіберіңіз")
             return
         folder = os.path.join(os.path.dirname(os.path.dirname(__file__)), "user_templates")
         os.makedirs(folder, exist_ok=True)
@@ -1725,7 +1775,7 @@ class DocumentHandler:
         with open(filename, "rb") as f:
             await message.reply_document(
                 document=f,
-                filename=f"{out_name}_{datetime.now().strftime('%d%m%Y')}.docx",
+                filename=f"{out_name}_{now_local().strftime('%d%m%Y')}.docx",
                 caption=caption_text,
             )
         os.remove(filename)
@@ -1922,8 +1972,8 @@ class DocumentHandler:
 
         # Красивое сообщение о генерации
         gen_msgs = {
-            "ru": f"⚙️ *Генерирую {ui_doc_name}...*\n\n🌐 Язык: {_doc_lang_name(doc_lang)}\n⭐ Качество: автоматическая проверка\n\n_Напиши /cancel чтобы отменить_",
-            "kz": f"⚙️ *{ui_doc_name} жасалуда...*\n\n🌐 Тіл: {_doc_lang_name(doc_lang)}\n⭐ Сапа: автоматты тексеру\n\n_Болдырмау үшін /cancel жазыңыз_",
+            "ru": f"⚙️ *Готовлю документ «{ui_doc_name}»...*\n\n🌐 Язык: {_doc_lang_name(doc_lang)}\n⏱ Обычно это занимает 1–2 минуты\n\n_Чтобы отменить, напишите /cancel_",
+            "kz": f"⚙️ *«{ui_doc_name}» құжаты дайындалуда...*\n\n🌐 Тіл: {_doc_lang_name(doc_lang)}\n⏱ Әдетте 1–2 минут алады\n\n_Болдырмау үшін /cancel жазыңыз_",
             "en": f"⚙️ *Generating {ui_doc_name}...*\n\n🌐 Language: {_doc_lang_name(doc_lang)}\n⭐ Quality: auto-check\n\n_Type /cancel to stop_",
         }
         gen_text = gen_msgs.get(lang, gen_msgs["ru"])

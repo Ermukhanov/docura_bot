@@ -8,6 +8,7 @@ import base64
 import tempfile
 import os
 from datetime import datetime
+from handlers.chat_utils import now_local
 import anthropic
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
