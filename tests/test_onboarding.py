@@ -291,7 +291,7 @@ class OnboardingTests(unittest.IsolatedAsyncioTestCase):
         await document_handler.callback(update, self.context)
 
         self.assertEqual(self.context.user_data["doc_lang"], "kz")
-        self.assertTrue(query.edited[-1][0].startswith("Бала бойынша"))
+        self.assertTrue(query.edited[-1][0].startswith("📊 Бала бойынша"))
         buttons = [button for row in query.edited[-1][1]["reply_markup"].inline_keyboard for button in row]
         self.assertEqual(
             [button.callback_data for button in buttons],
