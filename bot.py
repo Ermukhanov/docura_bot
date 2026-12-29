@@ -443,6 +443,9 @@ async def _route_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await DocumentHandler(db, key).handle_text(update, context)
     elif step.startswith("prof_") or step.startswith("student_"):
         await ProfileHandler(db).handle_text(update, context)
+    elif step.startswith("lic_"):
+        from handlers.license_check import LicenseCheckHandler
+        await LicenseCheckHandler(db).handle_text(update, context)
     elif step.startswith("admin_"):
         await AdminHandler(db).handle_text(update, context)
     elif step.startswith("agent_"):
@@ -720,6 +723,10 @@ async def run():
     howto = HowtoHandler(db)
     app.add_handler(CallbackQueryHandler(howto.send, pattern="^howto_video$"))
     app.add_handler(CommandHandler("video", howto.send))
+    from handlers.license_check import LicenseCheckHandler
+    license_check = LicenseCheckHandler(db)
+    app.add_handler(CallbackQueryHandler(license_check.callback, pattern="^lic_"))
+    app.add_handler(CommandHandler("license", license_check.command))
 
     # Текст
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND & filters.UpdateType.MESSAGE, _route_text))

@@ -104,8 +104,10 @@ class MainMenuHandler:
         if not show_extras:
             return [create_button]
         students = ("Дети группы" if is_kg else "Ученики") if ru else ("Топ балалары" if is_kg else "Оқушылар")
+        head = [[InlineKeyboardButton("🏫 " + ("Готовность к лицензии" if ru else "Лицензияға дайындық"), callback_data="lic_list")]] if is_kg else []
         return [
             create_button,
+            *head,
             [
                 InlineKeyboardButton("🗂 " + ("Мои документы" if ru else "Құжаттарым"), callback_data="menu_history"),
                 InlineKeyboardButton("👥 " + students, callback_data="prof_students"),

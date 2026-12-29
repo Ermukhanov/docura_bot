@@ -222,6 +222,10 @@ class Database:
             )
             await self._ensure_column(db, "users", "org_code", "TEXT")
             await db.execute(
+                "CREATE TABLE IF NOT EXISTS license_checks "
+                "(tg_id INTEGER PRIMARY KEY, state TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)"
+            )
+            await db.execute(
                 """CREATE TABLE IF NOT EXISTS user_feedback (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     tg_id INTEGER NOT NULL,
@@ -327,6 +331,28 @@ class Database:
             await db.execute(
                 "UPDATE users SET subscribed=1, tier=?, sub_expires=? WHERE tg_id=?", (tier, expires, tg_id)
             )
+            await db.commit()
+
+    # ── Готовность садика к лицензии (раздел заведующей) ──
+    async def get_license_state(self, tg_id: int) -> dict:
+        import json
+        async with aiosqlite.connect(self.db_path) as db:
+            async with db.execute("SELECT state FROM license_checks WHERE tg_id=?", (tg_id,)) as cur:
+                row = await cur.fetchone()
+        try:
+            state = json.loads(row[0]) if row else {}
+        except ValueError:
+            state = {}
+        state.setdefault("items", {})
+        return state
+
+    async def save_license_state(self, tg_id: int, state: dict):
+        import json
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute(
+                "INSERT INTO license_checks (tg_id, state) VALUES (?, ?) "
+                "ON CONFLICT(tg_id) DO UPDATE SET state=excluded.state, updated_at=CURRENT_TIMESTAMP",
+                (tg_id, json.dumps(state, ensure_ascii=False)))
             await db.commit()
 
     # ── B2B: садик/школа подключает всех педагогов одной ссылкой ──
