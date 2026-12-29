@@ -20,7 +20,7 @@ class CycleQualityTests(unittest.TestCase):
         self.assertEqual(list(cf.week_holidays("28.12.2026–03.01.2027", "kz", t)), [4])
         self.assertIn("01.01", cf.week_holidays("28.12.2026–03.01.2027", "ru", t)[4])
         self.assertEqual(cf.week_holidays("11–15 қаңтар", "kz", t), {})
-        self.assertEqual(list(cf.week_holidays("22.03.2027", "kz", t)), [0, 1])
+        self.assertEqual(list(cf.week_holidays("22.03.2027", "kz", t)), [0, 1, 2])
 
     def test_group(self):
         self.assertEqual(cf.clean_group("Ортаңғы чат", "kz"), "Ортаңғы топ")
@@ -53,7 +53,7 @@ class CycleQualityTests(unittest.TestCase):
         from docx import Document
         from handlers.word_generator import _add_kindergarten_cycle_schedule as add
         plan = {"days": {k: ["Ойын."] * 5 for k in cf.DAY_KEYS}, "gym": ""}
-        for period, free in (("28.12.2026–03.01.2027", {5}), ("04.01.2027–08.01.2027", {4}), ("22.03.2027", {1, 2}), ("11.01.2027", set())):
+        for period, free in (("28.12.2026–03.01.2027", {5}), ("04.01.2027–08.01.2027", {1, 4}), ("22.03.2027", {1, 2, 3}), ("11.01.2027", set())):
             d = Document()
             add(d, {"group": "Ортаңғы чат", "age": "3-4", "period": period, "week_topic": "Қыс", "grid": plan, "lang": "kz"})
             self.assertIn("Балалардың жасы: 3–4 жас", [p.text for p in d.paragraphs])

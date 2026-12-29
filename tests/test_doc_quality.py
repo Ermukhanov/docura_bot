@@ -140,7 +140,7 @@ class SecondRoundTests(unittest.TestCase):
         from handlers import cycle_form as cf
         from handlers.word_generator import _add_kindergarten_cycle_schedule as add
         plan = cf.polish({"days": {k: ["Балаларды қабылдау. Әңгіме."] * 5 for k in cf.DAY_KEYS}, "gym": ""}, "04.01.2027–08.01.2027", "kz")
-        self.assertEqual(plan["days"]["reception"][0], "Әңгіме.")
+        self.assertEqual(plan["days"]["reception"][1], "Әңгіме.")
         d = Document()
         add(d, {"group": "ортаңғы топ, 3-4 жас", "period": "04.01.2027–08.01.2027", "week_topic": "Қыс", "grid": plan, "lang": "kz"})
         p = [x.text for x in d.paragraphs]

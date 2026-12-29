@@ -187,7 +187,7 @@ def _strip_none_values(content: str, keep_signatures: bool = False) -> str:
         ln = lines[k].strip()
         if not ln:
             continue
-        if sig.match(ln) and ("_" in ln or len(ln) < 40):
+        if sig.match(ln) and ("_" in ln or len(" ".join(ln.split())) < 40):
             cut = k
             continue
         break

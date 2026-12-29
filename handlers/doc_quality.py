@@ -67,7 +67,7 @@ PROOF_PROMPT = """Ты — строгий корректор официальн�
 1. Орфографические, грамматические ошибки, лишние пробелы внутри слов, несуществующие слова.
 2. Слова другого языка{lang_note}.
 3. Бессмысленные или неестественные выражения (слово не подходит по смыслу) — замени на то, как пишет грамотный педагог — носитель языка.
-4. Факты, которых НЕТ в данных пользователя и которые нельзя придумывать: числа пропусков, оценки и проценты, ФИО, диагнозы, оценка поведения, посещаемость, санитарное состояние жилья, прошедшие события. Для них "right" — пустая строка, а "wrong" — вся строка целиком. Названия игр, песен, заданий, темы и задачи занятий — это НЕ выдумка, их не удаляй.
+4. Факты, которых НЕТ в данных пользователя и которые нельзя придумывать: числа пропусков, оценки и проценты, ФИО, диагнозы, оценка поведения, посещаемость, санитарное состояние жилья, отопление, освещение, состав и статус семьи («неполная», где отец), состояние здоровья, прошедшие события. Для них "right" — пустая строка, а "wrong" — вся строка целиком или одно целое предложение с точкой на конце, если остальные предложения строки верны. Названия игр, песен, заданий, темы и задачи занятий — это НЕ выдумка, их не удаляй.
 5. Противоречия с данными пользователя (другая группа, возраст, тема, дата, имя) — исправь по данным.
 
 ДАННЫЕ ПОЛЬЗОВАТЕЛЯ:
@@ -107,6 +107,9 @@ def apply_fixes(text: str, fixes: list[tuple[str, str]]) -> str:
     for wrong, right in fixes:
         if right:
             text = re.sub(rf"(?<!\w){re.escape(wrong)}(?!\w)", lambda _m, r=right: r, text)
+        elif wrong.endswith((".", "!")) and "|" not in wrong and any(wrong in l and l.strip().lstrip("-•▸ ").strip() != wrong for l in text.split("\n")):
+            # одно предложение внутри абзаца: только целиком, от конца предыдущего предложения
+            text = re.sub(rf"(^|(?<=[.!?:]))[ \t]*{re.escape(wrong)}(?=\s|$)", "", text, flags=re.M)
         elif "|" not in wrong:
             text = "\n".join(l for l in text.split("\n") if l.strip().lstrip("-•▸ ").strip() != wrong.lstrip("-•▸ ").strip())
     return drop_empty_sections(text, filled - _filled_headings(text))
@@ -161,6 +164,8 @@ async def find_fixes(client, document: str, facts: str, lang: str, role: str) ->
 
 # ───────────────────────── заявления и подписи ─────────────────────────
 APPLICATIONS = {"vacation_request", "kg_vacation_request", "explanation", "kg_explanation"}
+FACT_DOCS = APPLICATIONS | {"housing_survey_act", "discipline_act", "parent_meeting_protocol", "characteristic", "kg_child_characteristic",
+                            "kg_monthly_report", "absence_cert", "kg_absence_cert"}
 STAFF_ONLY = {"parent_letter", "kg_parent_letter", "announcement", "kg_announcement", "lesson_summary", "kg_matinee_script",
               "school_holiday_script", "sor_soch", "sor_soch_analysis", "control_analysis"}
 OWN_SIGNATURES = {"parent_meeting_protocol", "housing_survey_act", "discipline_act"}

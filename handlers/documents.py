@@ -223,7 +223,7 @@ DOC_QUESTIONS = {
         "housing_survey_act": [
             {"key": "student_name",  "q": "👤 ФИО ребёнка и класс/группа?\n\n_Или выберите из базы ниже_"},
             {"key": "visit_date",    "q": "📅 Дата обследования?"},
-            {"key": "commission",    "q": "👥 Состав комиссии?\n\n_Пример: кл.рук. Иванова М.П., соц.педагог Петрова А.Б._"},
+            {"key": "commission",    "q": "👥 Состав комиссии?\n\n_Пример: педагог Иванова М.П., психолог Петрова А.Б._"},
             {"key": "family",        "q": "👨‍👩‍👧 Состав семьи?"},
             {"key": "conditions",    "q": "🏠 Условия проживания и рабочее место ребёнка?\n\n_Или напишите «автоматически» на основе состава семьи_"},
         ],
@@ -2113,7 +2113,9 @@ class DocumentHandler:
                 score = 90
                 attempts = 2  # отдельная проверка качества не нужна
 
-        while score < IMPROVE_BELOW and attempts < 2:
+        # Документы о фактах не «дополняем»: пустая строка лучше выдумки в акте или характеристике
+        max_attempts = 1 if doc_type in doc_quality.FACT_DOCS else 2
+        while score < IMPROVE_BELOW and attempts < max_attempts:
             attempts += 1
             if attempts > 1:
                 improve_msg = {
@@ -2157,7 +2159,7 @@ class DocumentHandler:
             except Exception:
                 score = 88
 
-            if score < IMPROVE_BELOW and attempts < 2:
+            if score < IMPROVE_BELOW and attempts < max_attempts:
                 # Второй проход сохраняет исходное задание (язык, структура, данные):
                 # раньше промпт заменялся на «Заполни все пустые поля», модель теряла
                 # язык документа и начинала выдумывать ФИО, даты и организации.

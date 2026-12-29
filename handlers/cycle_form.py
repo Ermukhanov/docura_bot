@@ -171,7 +171,7 @@ HOLIDAYS = {
     (3, 21): ("Наурыз", "Наурыз мейрамы"), (3, 22): ("Наурыз", "Наурыз мейрамы"), (3, 23): ("Наурыз", "Наурыз мейрамы"),
     (5, 1): ("День единства народа Казахстана", "Қазақстан халқының бірлігі күні"),
     (5, 7): ("День защитника Отечества", "Отан қорғаушы күні"), (5, 9): ("День Победы", "Жеңіс күні"),
-    (7, 6): ("День столицы", "Астана күні"), (8, 30): ("День Конституции", "Конституция күні"),
+    (7, 6): ("День столицы", "Астана күні"), (3, 15): ("День Конституции", "Конституция күні"),  # с 01.07.2026 — 15 марта
     (10, 25): ("День Республики", "Республика күні"), (12, 16): ("День Независимости", "Тәуелсіздік күні"),
 }
 MONTHS = [("январ", "қаңтар"), ("феврал", "ақпан"), ("март", "наурыз"), ("апрел", "сәуір"), ("ма[йя]", "мамыр"), ("июн", "маусым"),
@@ -237,6 +237,27 @@ def week_monday(period: str, today: date | None = None) -> date | None:
     return d - timedelta(days=d.weekday())
 
 
+def holiday_name(d: date) -> tuple[str, str] | None:
+    """Праздник или перенос: праздник в субботу/воскресенье переходит на следующий рабочий день.
+    7 января — выходной без переноса. Сверено с календарём Минтруда РК на 2027 год."""
+    key = (d.month, d.day)
+    if key in HOLIDAYS:
+        return HOLIDAYS[key]
+    if d.weekday() > 4:
+        return None
+    back = d - timedelta(days=1)  # идём назад через выходные и праздники
+    moved = []
+    while back.weekday() > 4 or (back.month, back.day) in HOLIDAYS:
+        k = (back.month, back.day)
+        if back.weekday() > 4 and k in HOLIDAYS and k != (1, 7):
+            moved.append(back)
+        back -= timedelta(days=1)
+    if moved:
+        ru, kz = HOLIDAYS[(moved[-1].month, moved[-1].day)]
+        return f"{ru}, перенос с {moved[-1]:%d.%m}", f"{kz}, {moved[-1]:%d.%m} күнінен ауыстырылды"
+    return None
+
+
 def week_holidays(period: str, lang: str, today: date | None = None) -> dict[int, str]:
     """{номер дня 0–4: текст} для государственных праздников этой недели."""
     monday = week_monday(period, today)
@@ -245,8 +266,8 @@ def week_holidays(period: str, lang: str, today: date | None = None) -> dict[int
     out = {}
     for i in range(5):
         d = monday + timedelta(days=i)
-        if (d.month, d.day) in HOLIDAYS:
-            ru, kz = HOLIDAYS[(d.month, d.day)]
+        if holiday_name(d):
+            ru, kz = holiday_name(d)
             out[i] = (f"Мереке күні, демалыс: {kz} ({d:%d.%m})" if form_lang(lang) == "kz"
                       else f"Public holiday ({d:%d.%m})" if form_lang(lang) == "en" else f"Праздничный выходной: {ru} ({d:%d.%m})")
     return out
