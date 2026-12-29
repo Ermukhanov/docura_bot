@@ -183,6 +183,8 @@ def build_report(state: dict, lang: str, school: str = "", director: str = "") -
         fill(c[2], proof)
         fill(c[3], WORD["kz" if kz else "ru"][st], True)
         _set_cell_color(c[3], {"ok": "DDF2E1", "wip": "FFF3CF", "no": "FADCDC"}.get(st, "EEEEEE"))
+    for col, w in zip(table.columns, widths):  # сетка таблицы: без неё LibreOffice и телефоны делят поровну
+        col.width = Cm(w)
     for row in table.rows:
         for cell, w in zip(row.cells, widths):
             cell.width = Cm(w)
