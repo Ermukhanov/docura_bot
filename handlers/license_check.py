@@ -157,7 +157,7 @@ def build_report(state: dict, lang: str, school: str = "", director: str = "") -
     _para(doc, (f"Дайын: {len(ITEMS)} тармақтың {done}-і" if kz else f"Готово пунктов: {done} из {len(ITEMS)}"),
           bold=True, size=12, space_after=6)
     cols = (["Тармақ", "Талап", "Немен растау керек", "Күйі"] if kz else ["Пункт", "Требование", "Чем подтвердить", "Статус"])
-    widths = [1.7, 10.4, 10.6, 3.4]
+    widths = [2.1, 10.9, 9.7, 3.4]
     table = doc.add_table(rows=1, cols=4)
     table.style = "Table Grid"
     table.autofit = False
@@ -191,7 +191,7 @@ def build_report(state: dict, lang: str, school: str = "", director: str = "") -
     if state.get("staff"):
         _para(doc, "Кадрлар есебі" if kz else "Расчёт по кадрам", bold=True, size=12, space_before=10, keep_with_next=True)
         for line in staff_text(state["staff"], lang).split("\n"):
-            _para(doc, line, size=12, space_after=0)
+            _para(doc, line, size=12, space_after=0, keep_with_next=True)
     _para(doc, (f"Басшы: {director or '____________________'}  ____________" if kz
                 else f"Руководитель: {director or '____________________'}  ____________"), size=12, space_before=12)
     _para(doc, REVISION["kz" if kz else "ru"] + (" Бұл ішкі тексеріс, ресми қорытынды емес. Өтініш берер алдында бұйрықтың қолданыстағы мәтінін қараңыз."
