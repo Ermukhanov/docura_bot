@@ -132,7 +132,7 @@ class OnboardingTests(unittest.IsolatedAsyncioTestCase):
         keyboard = message.sent[0][1]["reply_markup"].inline_keyboard
         self.assertEqual(len(keyboard), 4)
         self.assertEqual(keyboard[0][0].callback_data, "onboard_doc_newyear")
-        self.assertIn("2 сұраққа", message.sent[0][0])
+        self.assertIn("3 сұраққа", message.sent[0][0])
         self.assertNotIn("|", message.sent[0][0])
         self.assertNotIn("ФИО", message.sent[0][0])
         events = await self.db.get_funnel_event_counts()
@@ -146,7 +146,7 @@ class OnboardingTests(unittest.IsolatedAsyncioTestCase):
         await self.handler.start(update, self.context)
 
         text = message.sent[0][0]
-        self.assertIn("ответьте на 2 вопроса", text)
+        self.assertIn("ответьте на 3 вопроса", text)
         self.assertNotIn("|", text)
         self.assertLess(len(text), 250)
         keyboard = message.sent[0][1]["reply_markup"].inline_keyboard
