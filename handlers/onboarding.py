@@ -33,7 +33,9 @@ class OnboardingHandler:
 
         # После первого результата показываем обычное меню, сохраняя быстрый путь
         # для тех, кто ещё не создал ни одного документа.
-        if user and user.get("role") and (user.get("free_used") or 0) > 0:
+        # Ссылка ?start=s_demo показывает первый экран новичка всем (для проверки и съёмки инструкции).
+        demo = (context.args or [""])[0].lower() == "s_demo"
+        if user and user.get("role") and (user.get("free_used") or 0) > 0 and not demo:
             context.user_data.clear()
             from handlers.main_menu import MainMenuHandler
             await MainMenuHandler(self.db).show(update, context)
@@ -61,7 +63,8 @@ class OnboardingHandler:
         # Метка рекламной ссылки: t.me/docurakz_bot?start=s_ig → видно, откуда пришёл человек
         arg = (context.args or [""])[0].lower()
         src = arg[:24] if re.fullmatch(r"s_[a-z0-9_]{1,22}", arg) else ""
-        await self.db.log_funnel_event(user_id, "start", src)
+        if not demo:
+            await self.db.log_funnel_event(user_id, "start", src)
         context.user_data.clear()
         context.user_data["onboard_step"] = 0
         context.user_data["onboard_quick_start"] = True
@@ -80,9 +83,13 @@ class OnboardingHandler:
             + EXAMPLE_KZ
             + free_kz
         )
+        from handlers.howto import has_video
+        if has_video(lang):
+            text += "\n\n🎬 Впервые здесь? Посмотрите короткое видео." if lang == "ru" else "\n\n🎬 Алғаш рет пе? Қысқа видеоны көріңіз."
         await message.reply_text(text, reply_markup=self._first_screen_keyboard(lang))
 
     def _first_screen_keyboard(self, lang):
+        from handlers.howto import video_row
         ru = lang == "ru"
         if KINDERGARTEN_ONLY:
             # Самые нужные воспитателю документы — первыми
@@ -92,7 +99,7 @@ class OnboardingHandler:
                 [InlineKeyboardButton("🗓 Перспективный план" if ru else "🗓 Перспективалық жоспар", callback_data="onboard_doc_perspective")],
                 [InlineKeyboardButton("🎄 Новогодний утренник" if ru else "🎄 Жаңа жыл ертеңгілігі", callback_data="onboard_doc_newyear")],
                 [InlineKeyboardButton("📄 Другой документ" if ru else "📄 Басқа құжат", callback_data="onboard_doc_other")],
-            ])
+            ] + video_row(lang))
         return InlineKeyboardMarkup([
             [InlineKeyboardButton("🎄 Новогодний утренник / праздник" if ru else "🎄 Жаңа жыл мерекесінің сценарийі", callback_data="onboard_doc_newyear")],
             [InlineKeyboardButton("📘 КСП" if ru else "📘 ҚМЖ", callback_data="onboard_doc_ksp"),

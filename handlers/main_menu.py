@@ -153,7 +153,8 @@ class MainMenuHandler:
             )
 
         elif data == "menu_help":
-            keyboard = [
+            from handlers.howto import video_row
+            keyboard = video_row(lang) + [
                 [InlineKeyboardButton("🌐 Личный кабинет на сайте" if lang == "ru" else "🌐 Сайттағы жеке кабинет", url=SITE_URL)],
                 [InlineKeyboardButton(t(lang, "back"), callback_data="menu_main")]
             ]

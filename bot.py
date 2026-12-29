@@ -585,6 +585,7 @@ async def post_init(app: Application):
         BotCommand("history", "📚 Мои документы"),
         BotCommand("profile", "👤 Профиль и настройки"),
         BotCommand("tariffs", "⭐ Тариф"),
+        BotCommand("video",   "🎬 Видео-инструкция"),
         BotCommand("help",    "💡 Что умеет бот"),
     ]
     await app.bot.set_my_commands(commands_ru)
@@ -594,6 +595,7 @@ async def post_init(app: Application):
         BotCommand("history", "📚 Құжаттарым"),
         BotCommand("profile", "👤 Профиль және баптаулар"),
         BotCommand("tariffs", "⭐ Тариф"),
+        BotCommand("video",   "🎬 Видео нұсқаулық"),
         BotCommand("help",    "💡 Бот не істей алады"),
     ]
     # Текст, который человек видит ещё до кнопки «Старт».
@@ -714,6 +716,10 @@ async def run():
     app.add_handler(CallbackQueryHandler(feedback.callback,   pattern="^fb_"))
     app.add_handler(CallbackQueryHandler(agent.callback,      pattern="^agent_"))
     app.add_handler(CallbackQueryHandler(concierge.callback,  pattern="^cg_"))
+    from handlers.howto import HowtoHandler
+    howto = HowtoHandler(db)
+    app.add_handler(CallbackQueryHandler(howto.send, pattern="^howto_video$"))
+    app.add_handler(CommandHandler("video", howto.send))
 
     # Текст
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND & filters.UpdateType.MESSAGE, _route_text))
