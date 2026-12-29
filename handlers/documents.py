@@ -1047,7 +1047,7 @@ class DocumentHandler:
                 doc_type,
                 qs,
                 bool(context.user_data.get("onboard_quick_start"))
-                and not (user or {}).get("free_used", 0),
+                and (bool(context.user_data.get("demo_first")) or not (user or {}).get("free_used", 0)),
             )
             profile_values = {
                 "age_group": user.get("age_group", ""), "group": user.get("age_group", ""),
@@ -1082,7 +1082,7 @@ class DocumentHandler:
                 doc_type,
                 qs,
                 bool(context.user_data.get("onboard_quick_start"))
-                and not (user or {}).get("free_used", 0),
+                and (bool(context.user_data.get("demo_first")) or not (user or {}).get("free_used", 0)),
             )
             context.user_data["questions"] = qs or [{"key": "description", "q": "✍️ Опишите, что нужно создать:"}]
             context.user_data["step"] = "waiting_answer"
@@ -1120,7 +1120,7 @@ class DocumentHandler:
                 if lang == "ru" else
                 "✍️ *Мәтінге көмек*\n\nНе айтқыңыз келетінін қысқаша жазыңыз — ресми түрде рәсімдеймін:"
             )
-            kb = [[InlineKeyboardButton("❌ " + t(lang, "cancel"), callback_data="menu_main")]]
+            kb = [[InlineKeyboardButton(t(lang, "cancel"), callback_data="menu_main")]]
             await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode=ParseMode.MARKDOWN)
 
         # ── Выбрать ученика/воспитанника из базы ──
@@ -1380,7 +1380,7 @@ class DocumentHandler:
             KINDERGARTEN_CYCLE_SCHEDULE,
             questions,
             bool(context.user_data.get("onboard_quick_start"))
-            and not (user or {}).get("free_used", 0),
+            and (bool(context.user_data.get("demo_first")) or not (user or {}).get("free_used", 0)),
         )
 
         context.user_data["doc_type"] = KINDERGARTEN_CYCLE_SCHEDULE
@@ -1524,7 +1524,7 @@ class DocumentHandler:
         keyboard = []
         if idx > 0:
             keyboard.append([InlineKeyboardButton("← Назад" if lang == "ru" else "← Артқа", callback_data="doc_prev_question")])
-        keyboard.append([InlineKeyboardButton("❌ " + t(lang, "cancel"), callback_data="doc_cancel")])
+        keyboard.append([InlineKeyboardButton(t(lang, "cancel"), callback_data="doc_cancel")])
 
         if edit and query:
             await query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(keyboard), parse_mode=ParseMode.MARKDOWN)

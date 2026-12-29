@@ -68,8 +68,10 @@ class OnboardingHandler:
         context.user_data.clear()
         context.user_data["onboard_step"] = 0
         context.user_data["onboard_quick_start"] = True
-        free_ru = "" if (user or {}).get("subscribed") else "\n🎁 Первые 3 документа бесплатно."
-        free_kz = "" if (user or {}).get("subscribed") else "\n🎁 Алғашқы 3 құжат тегін."
+        if demo:
+            context.user_data["demo_first"] = True
+        free_ru = "" if (user or {}).get("subscribed") and not demo else "\n🎁 Первые 3 документа бесплатно."
+        free_kz = "" if (user or {}).get("subscribed") and not demo else "\n🎁 Алғашқы 3 құжат тегін."
         who_ru = "воспитателей детского сада" if KINDERGARTEN_ONLY else "учителей и воспитателей"
         who_kz = "балабақша тәрбиешілеріне" if KINDERGARTEN_ONLY else "мұғалімдер мен тәрбиешілерге"
         text = (
