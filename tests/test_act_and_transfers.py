@@ -29,3 +29,7 @@ def test_invented_sentence_is_removed_and_neighbours_stay():
     text = "Условия: 2 комнаты. Сырости не выявлено. Есть стол."
     assert apply_fixes(text, [("Сырости не выявлено.", "")]) == "Условия: 2 комнаты. Есть стол."
     assert apply_fixes(text, [("не выявлено.", "")]) == text
+
+
+def test_group_leader_line_is_a_signature():
+    assert _strip_none_values("Мәтін.\nТәрбиеші: ____________\nТоп жетекшісі: ____________") == "Мәтін."
