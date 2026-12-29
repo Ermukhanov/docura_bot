@@ -40,7 +40,7 @@ def _validated_fields(data: dict, allowed: frozenset[str], table: str) -> dict:
 
 FUNNEL_EVENTS = {
     "start", "doc_type_chosen", "doc_generated", "lang_chosen", "role_chosen",
-    "profile_done", "paywall_shown", "generation_failed", "feedback", "org_joined",
+    "profile_done", "paywall_shown", "generation_failed", "feedback", "org_joined", "org_lead",
 }
 
 

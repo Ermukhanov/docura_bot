@@ -415,6 +415,15 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if context.args and context.args[0].startswith("org_"):
         await _join_org(update, context, context.args[0][4:])
         context.args = []
+    # Кнопки сайта для заведующей: заявка и проверка к лицензии. Анкета воспитателя ей не нужна.
+    if context.args and context.args[0] == "sadik":
+        from handlers import leads
+        await leads.start(update, context, context.application.bot_data["db"])
+        return
+    if context.args and context.args[0] == "license":
+        from handlers.license_check import LicenseCheckHandler
+        await LicenseCheckHandler(context.application.bot_data["db"]).command(update, context)
+        return
     # Ссылки с сайта: t.me/docurakz_bot?start=cabinet / ?start=support
     if context.args and context.args[0] in ("cabinet", "support"):
         db = context.application.bot_data["db"]
@@ -443,6 +452,9 @@ async def _route_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await DocumentHandler(db, key).handle_text(update, context)
     elif step.startswith("prof_") or step.startswith("student_"):
         await ProfileHandler(db).handle_text(update, context)
+    elif step == "lead_org":
+        from handlers import leads
+        await leads.handle_text(update, context, db)
     elif step.startswith("lic_"):
         from handlers.license_check import LicenseCheckHandler
         await LicenseCheckHandler(db).handle_text(update, context)

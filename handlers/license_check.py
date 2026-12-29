@@ -210,10 +210,11 @@ class LicenseCheckHandler:
     async def _ctx(self, update):
         uid = update.effective_user.id
         user = await self.db.get_user(uid) or {}
-        return uid, user, ("kz" if user.get("lang") == "kz" else "ru")
+        code = user.get("lang") or getattr(update.effective_user, "language_code", None)
+        return uid, user, ("kz" if code in ("kz", "kk") else "ru")
 
     @staticmethod
-    def _list(state, lang):
+    def _list(state, lang, menu=True):
         kz, items = lang == "kz", state["items"]
         done = sum(v == "ok" for v in items.values())
         text = ((f"🏫 Лицензияға дайындық\n\nДайын: {len(ITEMS)} тармақтың {done}-і.\n"
@@ -225,7 +226,8 @@ class LicenseCheckHandler:
         kb.append([InlineKeyboardButton("🧮 Кадрларды есептеу" if kz else "🧮 Посчитать кадры", callback_data="lic_staff")])
         if items:
             kb.append([InlineKeyboardButton("📄 Word есебін алу" if kz else "📄 Получить отчёт в Word", callback_data="lic_report")])
-        kb.append([InlineKeyboardButton("🏠 Басты мәзір" if kz else "🏠 Главное меню", callback_data="menu_main")])
+        if menu:  # пришла с сайта без регистрации — главного меню у неё ещё нет
+            kb.append([InlineKeyboardButton("🏠 Басты мәзір" if kz else "🏠 Главное меню", callback_data="menu_main")])
         return text, InlineKeyboardMarkup(kb)
 
     @staticmethod
@@ -246,9 +248,9 @@ class LicenseCheckHandler:
         return text, InlineKeyboardMarkup(kb)
 
     async def command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        uid, _user, lang = await self._ctx(update)
+        uid, user, lang = await self._ctx(update)
         context.user_data["step"] = None
-        text, kb = self._list(await self.db.get_license_state(uid), lang)
+        text, kb = self._list(await self.db.get_license_state(uid), lang, bool(user.get("role")))
         await update.effective_message.reply_text(text, reply_markup=kb)
 
     async def callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -268,7 +270,7 @@ class LicenseCheckHandler:
             order = [i[0] for i in ITEMS]
             pos = order.index(key)
             nxt = next((k for k in order[pos + 1:] + order[:pos] if k not in state["items"]), None)
-            text, kb = self._item(nxt, state, lang) if nxt else self._list(state, lang)
+            text, kb = self._item(nxt, state, lang) if nxt else self._list(state, lang, bool(user.get("role")))
         elif data.startswith("lic_i_") and data[len("lic_i_"):] in ITEM:
             text, kb = self._item(data[len("lic_i_"):], state, lang)
         elif data == "lic_staff":
@@ -288,7 +290,7 @@ class LicenseCheckHandler:
                 os.remove(path)
             return
         else:
-            text, kb = self._list(state, lang)
+            text, kb = self._list(state, lang, bool(user.get("role")))
         try:
             await query.edit_message_text(text, reply_markup=kb)
         except Exception as exc:

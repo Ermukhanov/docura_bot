@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F2F2F7">
-<title>Docura — документы воспитателя за пару минут</title>
-<meta name="description" content="Циклограмма, перспективный план, карта развития, характеристика и сценарий утренника в Word. Отвечаете на пару вопросов в Telegram и получаете готовый документ.">
+<meta name="theme-color" content="#FFCB2E">
+<title>Docura: документы детского сада за пару минут</title>
+<meta name="description" content="Циклограмма, перспективный план и карта развития в Word, на казахском и русском. Воспитатель отвечает на пару вопросов в Telegram и получает готовый документ.">
 <link rel="icon" href="/static/branding/docura-favicon.png">
 <link rel="apple-touch-icon" href="/static/branding/apple-touch-icon.png">
-<meta property="og:title" content="Docura — документы воспитателя за пару минут">
+<meta property="og:title" content="Docura: документы детского сада за пару минут">
 <meta property="og:description" content="Циклограммы, планы и карты развития в Word прямо в Telegram.">
 <meta property="og:image" content="/static/branding/docura-banner.webp">
+<link rel="preload" href="/static/fonts/geologica-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
   // Открыто как Mini App в Telegram — сразу в кабинет.
@@ -20,384 +21,372 @@
   })();
 </script>
 <style>
-:root{
-  --bg:#F2F2F7; --card:#FFFFFF; --label:#1C1C1E; --label2:#3C3C43; --label3:#8E8E93;
-  --sep:rgba(60,60,67,.18); --fill:rgba(118,118,128,.12);
-  --blue:#007AFF; --blue-press:#0062CC; --green:#34C759; --orange:#FF9500; --pink:#FF2D55;
-  --purple:#AF52DE; --teal:#30B0C7; --indigo:#5856D6; --red:#FF3B30;
-  --radius:22px; --radius-s:12px;
-}
+@font-face{font-family:Geologica;src:url(/static/fonts/geologica-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Geologica;src:url(/static/fonts/geologica-cyrillic-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:Geologica;src:url(/static/fonts/geologica-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{--sun:#FFCB2E;--sun2:#FFE48A;--ink:#12305A;--ink2:#4A6080;--blue:#1F6FB8;--sky:#E4F0FA;--leaf:#DDF1E2;--leafd:#1F7A45;--coral:#FFE3DA;--corald:#B23B1E;--line:#D5DFEA}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
-  background:var(--bg);color:var(--label);font-size:17px;line-height:1.47;letter-spacing:-.022em;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-img{display:block;max-width:100%}
-:focus-visible{outline:3px solid rgba(0,122,255,.45);outline-offset:2px;border-radius:10px}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+body{font-family:Geologica,"Segoe UI",Roboto,Arial,sans-serif;font-weight:350;font-size:17px;line-height:1.5;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-weight:650;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px)}
+.under{color:var(--ink2);font-size:19px;margin-top:14px;max-width:36em}
 
-/* Навигация: полупрозрачная панель, как в iOS */
-.nav{position:sticky;top:0;z-index:30;background:rgba(242,242,247,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid transparent;transition:border-color .2s}
-.nav.scrolled{border-color:var(--sep)}
-.nav .wrap{display:flex;align-items:center;gap:24px;height:56px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.03em}
-.brand img{width:30px;height:30px;border-radius:8px}
-.links{display:flex;gap:22px;font-size:15px;color:var(--label2)}
-.links a:hover{color:var(--blue)}
-.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px}
-.seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--label);padding:4px 11px;border-radius:7px;cursor:pointer;letter-spacing:0}
-.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 22px;border-radius:12px;white-space:nowrap;font-weight:600;text-decoration:none;border:2px solid var(--ink);transition:background .15s,color .15s}
+.b1{background:var(--ink);color:#fff}.b1:hover{background:#0B2144}
+.b2{background:transparent}.b2:hover{background:var(--ink);color:#fff}
+.btn svg{width:21px;height:21px;flex:none}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px;border-radius:14px;padding:14px 22px;transition:background .15s,transform .1s;white-space:nowrap;cursor:pointer;border:0}
-.btn:active{transform:scale(.98)}
-.btn-fill{background:var(--blue);color:#fff}
-.btn-fill:hover{background:var(--blue-press)}
-.btn-tint{background:rgba(0,122,255,.12);color:var(--blue)}
-.btn-tint:hover{background:rgba(0,122,255,.18)}
-.btn-s{padding:7px 14px;font-size:15px;border-radius:999px}
-.tg{width:20px;height:20px;flex:none}
+.top{background:var(--sun)}
+.nav{display:flex;align-items:center;gap:28px;height:76px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.03em;text-decoration:none}
+.brand img{width:38px;height:38px;border-radius:10px;background:#fff}
+.links{display:flex;gap:24px;font-size:16px}
+.links a{text-decoration:none}.links a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.right{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:16px}
+.lang{display:flex;border:2px solid var(--ink);border-radius:9px;overflow:hidden}
+.lang button{border:0;background:none;padding:6px 13px;font-weight:600;font-size:15px;min-height:36px}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
 
-/* Первый экран */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-top:56px;padding-bottom:24px}
-.eyebrow{font-size:15px;font-weight:600;color:var(--blue)}
-.hero h1{font-size:clamp(38px,5.4vw,60px);line-height:1.04;letter-spacing:-.045em;font-weight:700;margin-top:10px}
-.hero .lead{font-size:clamp(18px,1.9vw,21px);color:var(--label2);margin-top:18px;max-width:30em;letter-spacing:-.02em}
-.hero .cta{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
-.hero .note{margin-top:14px;font-size:15px;color:var(--label3)}
+.hero{padding:44px 0 250px;display:grid;grid-template-columns:1.05fr 1fr;gap:28px 44px;align-items:end}
+.hero h1{font-size:clamp(40px,6.3vw,76px);letter-spacing:-.04em;line-height:1}
+.hero p{font-size:20px;max-width:26em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.free{font-size:16px!important;margin-top:16px}
 
-/* Телефон с чатом */
-.phone{justify-self:center;width:100%;max-width:360px;background:#fff;border-radius:44px;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.04)}
-.screen{border-radius:36px;overflow:hidden;background:#EFEFF4}
-.bar{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;background:rgba(249,249,249,.94);border-bottom:.5px solid var(--sep)}
-.bar img{width:36px;height:36px;border-radius:50%}
-.bar b{display:block;font-size:15px;font-weight:600}
-.bar span{font-size:13px;color:var(--label3)}
-.chat{padding:14px 12px 18px;display:flex;flex-direction:column;gap:8px;min-height:380px}
-.msg{max-width:82%;padding:8px 12px;border-radius:18px;font-size:15px;line-height:1.35;letter-spacing:-.01em;opacity:0;transform:translateY(6px);animation:in .4s ease forwards}
-.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
-.msg.bot{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}
-.msg:nth-child(1){animation-delay:.2s}.msg:nth-child(2){animation-delay:.8s}.msg:nth-child(3){animation-delay:1.4s}.msg:nth-child(4){animation-delay:2s}.msg:nth-child(5){animation-delay:2.6s}
-.file{display:flex;align-items:center;gap:10px;padding:2px 0}
-.file i{width:40px;height:40px;border-radius:10px;background:#2B579A;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;flex:none}
-.file b{font-weight:600;font-size:14px}
-.file small{display:block;color:var(--label3);font-size:12px}
-@keyframes in{to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.msg{animation:none;opacity:1;transform:none}}
+/* Живая циклограмма */
+.sheet{margin-top:-206px;background:#fff;border:2px solid var(--ink);border-radius:18px;overflow:hidden}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:16px 20px;border-bottom:2px solid var(--ink)}
+.tools>#themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tools span{color:var(--ink2);font-size:16px;margin-right:4px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;min-height:42px;font-size:16px;font-weight:500}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--sun);border-color:var(--ink)}
+.state{margin-left:auto;font-weight:600;font-size:16px;color:var(--leafd);min-width:7.5em;text-align:right}
+.state.busy{color:var(--ink2)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 14px;text-align:left;vertical-align:top;font-size:15px;line-height:1.38}
+tr>*:last-child{border-right:0}
+thead th{font-weight:600;font-size:16px}
+thead th:first-child,tbody th{width:132px}
+tbody th{font-weight:600}
+tbody td{height:86px}
+.r0 th{background:var(--sky)}.r1 th{background:var(--leaf)}.r2 th{background:var(--coral)}
+td.ev{background:var(--sun2);font-weight:600}
+td.wait{background:repeating-linear-gradient(135deg,#fff 0 7px,#F3F7FB 7px 14px)}
+.days{display:none}
+.foot{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:16px 20px;font-size:16px;color:var(--ink2)}
+.foot a{margin-left:auto;color:var(--blue);font-weight:600;text-underline-offset:4px}
 
-/* Секции */
-section{padding:88px 0 0}
-.title{font-size:clamp(30px,3.6vw,42px);line-height:1.1;letter-spacing:-.04em;font-weight:700;max-width:18em}
-.sub{color:var(--label2);font-size:19px;margin-top:10px;max-width:34em}
+section{padding:112px 0 0}
 
-/* Сгруппированные списки, как в настройках iPhone */
-.group{background:var(--card);border-radius:var(--radius);overflow:hidden}
-.cell{display:flex;align-items:center;gap:14px;padding:13px 18px;position:relative}
-.cell + .cell::before{content:"";position:absolute;top:0;right:0;left:64px;border-top:.5px solid var(--sep)}
-.ico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
-.ico svg{width:19px;height:19px}
-.cell .t{font-size:17px}
-.cell .d{font-size:14px;color:var(--label3);margin-top:1px}
-.cell .r{margin-left:auto;color:var(--label3);font-size:15px;text-align:right}
-.cell .r.btn{color:var(--blue);flex:none}
+/* Лицензия */
+.lic{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:start}
+.lic .btn{margin-top:28px}
+.check{border:2px solid var(--ink);border-radius:18px;overflow:hidden}
+.score{background:var(--ink);color:#fff;padding:22px 24px}
+.score b{display:block;font-weight:600;font-size:21px;letter-spacing:-.015em}
+.meter{display:flex;gap:5px;margin-top:14px}
+.meter i{flex:1;height:10px;border-radius:3px;background:rgba(255,255,255,.2);transition:background .2s}
+.meter i.on{background:var(--sun)}
+.check label{display:flex;gap:16px;align-items:center;padding:14px 24px;border-top:1px solid var(--line);cursor:pointer;min-height:58px}
+.check label:first-of-type{border-top:0}
+.check label:hover{background:#F6FAFD}
+.check input{appearance:none;width:26px;height:26px;border:2px solid var(--ink);border-radius:7px;flex:none;display:grid;place-items:center;background:#fff;cursor:pointer}
+.check input:checked{background:var(--sun)}
+.check input:checked::after{content:"";width:13px;height:7px;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(-45deg) translate(1px,-1px)}
 
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
-.step{background:var(--card);border-radius:var(--radius);padding:24px}
-.step .n{font-size:15px;font-weight:600;color:var(--blue)}
-.step h3{font-size:21px;letter-spacing:-.03em;margin:8px 0 6px;font-weight:600}
-.step p{color:var(--label2);font-size:16px}
-.step .eg{margin-top:16px;background:var(--bg);border-radius:var(--radius-s);padding:10px 12px;font-size:15px;color:var(--label)}
+/* Как работает */
+.how{display:grid;grid-template-columns:300px 1fr;gap:80px;align-items:center}
+.phone{border:8px solid var(--ink);border-radius:34px;overflow:hidden;background:var(--sky);aspect-ratio:9/16}
+.phone video{width:100%;height:100%;object-fit:cover}
+.how ol{list-style:none;counter-reset:s;margin-top:36px}
+.how li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;padding:20px 0;border-top:1px solid var(--line)}
+.how li::before{content:counter(s);font-weight:650;font-size:30px;line-height:1;color:var(--blue)}
+.how h3{font-size:22px;margin-bottom:6px}
+.how li p{color:var(--ink2)}
 
-.docs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px;align-items:start}
-.cap{font-size:13px;color:var(--label3);text-transform:none;padding:0 18px 7px;letter-spacing:0}
-
-.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-.tile{background:var(--card);border-radius:var(--radius);padding:26px}
-.tile h3{font-size:22px;letter-spacing:-.03em;font-weight:600}
-.tile p{color:var(--label2);margin-top:8px;font-size:16px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
-.pair div{background:var(--bg);border-radius:var(--radius-s);padding:12px;font-size:15px}
-.pair b{display:block;font-size:12px;color:var(--label3);font-weight:600;margin-bottom:4px;letter-spacing:0}
-.kids{margin-top:16px}
-.kids .cell{padding:10px 0}
-.kids .cell + .cell::before{left:46px}
-.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;flex:none;letter-spacing:0}
+.docs ul{list-style:none;columns:2;column-gap:64px;margin-top:36px}
+.docs li{break-inside:avoid;padding:13px 0;border-top:1px solid var(--line);font-size:clamp(18px,1.9vw,22px);font-weight:500;letter-spacing:-.015em}
+.docs small{display:block;font-size:16px;font-weight:350;letter-spacing:0;color:var(--ink2)}
 
 /* Цены */
-.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
-.price{background:var(--card);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column}
-.price.pick{box-shadow:0 0 0 2px var(--blue)}
-.price .tag{align-self:flex-start;font-size:12px;font-weight:600;color:var(--blue);background:rgba(0,122,255,.12);border-radius:999px;padding:3px 9px;margin-bottom:10px;letter-spacing:0}
-.price h3{font-size:17px;font-weight:600}
-.price .sum{font-size:38px;font-weight:700;letter-spacing:-.04em;margin-top:6px}
-.price .per{font-size:15px;color:var(--label3)}
-.price ul{list-style:none;margin:18px 0 22px;font-size:16px}
-.price li{padding:9px 0 9px 28px;position:relative;border-top:.5px solid var(--sep)}
-.price li::before{content:"";position:absolute;left:4px;top:14px;width:12px;height:7px;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(-45deg)}
-.price .btn{margin-top:auto}
-.org{margin-top:16px}
+.prices{display:grid;grid-template-columns:1.5fr 1fr 1fr;margin-top:40px;border:2px solid var(--ink);border-radius:18px;overflow:hidden}
+.p{padding:30px 28px;border-left:2px solid var(--ink);display:flex;flex-direction:column}
+.p:first-child{border-left:0;background:var(--sun)}
+.p h3{font-size:22px}
+.p strong{font-size:clamp(32px,3.6vw,46px);font-weight:650;letter-spacing:-.035em;line-height:1.1;margin-top:18px;white-space:nowrap}
+.p em{font-style:normal}
+.p ul{list-style:none;margin:20px 0 28px}
+.p li{padding:5px 0 5px 24px;position:relative}
+.p li::before{content:"";position:absolute;left:1px;top:13px;width:11px;height:6px;border-left:2.5px solid;border-bottom:2.5px solid;transform:rotate(-45deg)}
+.p .btn{margin-top:auto}
+.max{margin-top:16px;color:var(--ink2);font-size:16px}
 
-/* Вопросы */
-.faq{margin-top:32px;max-width:760px}
-.faq details{padding:0 18px}
-.faq details + details{border-top:.5px solid var(--sep)}
-.faq summary{cursor:pointer;list-style:none;font-size:17px;padding:15px 0;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq{max-width:820px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 44px 20px 0;font-size:20px;font-weight:550;letter-spacing:-.01em;position:relative}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";width:8px;height:8px;border-right:2px solid #C4C4C7;border-bottom:2px solid #C4C4C7;transform:rotate(-45deg);transition:transform .2s;flex:none;margin-right:4px}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{color:var(--label2);padding:0 0 16px;font-size:16px;max-width:62ch}
+.faq summary::after{content:"";position:absolute;right:8px;top:28px;width:10px;height:10px;border-right:3px solid;border-bottom:3px solid;transform:rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(-135deg)}
+.faq details p{padding:0 0 22px;color:var(--ink2);max-width:40em}
+.faq h2{margin-bottom:28px}
 
-.final{margin:88px 0 0;text-align:center;background:var(--card);border-radius:var(--radius);padding:56px 24px}
-.final h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.04em;line-height:1.1;font-weight:700;max-width:16em;margin:0 auto}
-.final p{color:var(--label2);margin:12px auto 26px;max-width:28em}
+.end{background:var(--sun);margin-top:112px;padding:84px 0 40px}
+.end h2{font-size:clamp(34px,5vw,60px);letter-spacing:-.035em;max-width:15em}
+.end footer{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:84px;padding-top:22px;border-top:2px solid var(--ink);font-size:16px}
+.end footer span{margin-right:auto}
 
-footer{padding:40px 0 calc(40px + env(safe-area-inset-bottom));color:var(--label3);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-footer a:hover{color:var(--blue)}
-
-@media (max-width:860px){
+@media (max-width:900px){
   .links{display:none}
-  .hero{grid-template-columns:1fr;gap:36px;padding-top:32px}
-  .steps,.prices,.docs,.split{grid-template-columns:1fr}
-  section{padding-top:64px}
-  .final{margin-top:64px}
+  .hero{grid-template-columns:1fr;padding:28px 0 230px}
+  .lic,.how{grid-template-columns:1fr;gap:40px}
+  .phone{width:min(290px,80%);margin:0 auto}
+  .how>div:last-child{order:-1}
+  .prices{grid-template-columns:1fr}
+  .p{border-left:0;border-top:2px solid var(--ink)}.p:first-child{border-top:0}
+  section{padding-top:84px}.end{margin-top:84px;padding-top:64px}.end footer{margin-top:60px}
 }
-@media (max-width:480px){
-  .wrap{padding-left:16px;padding-right:16px}
-  .nav .hide-s{display:none}
-  .hero .cta .btn{flex:1 1 100%}
-  .pair{grid-template-columns:1fr}
-  .chat{min-height:0}
+@media (max-width:760px){
+  .wrap{padding:0 18px}
+  .nav{height:66px;gap:12px}.login{display:none}
+  .hero p{font-size:18px}.cta .btn{flex:1 1 100%}
+  .tools{padding:14px 16px}.state{margin-left:0;text-align:left;width:100%}
+  .days{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+  .days button{border:0;border-right:1px solid var(--line);background:#fff;min-height:48px;font-weight:600}
+  .days button:last-child{border-right:0}
+  .days button[aria-pressed=true]{background:var(--ink);color:#fff}
+  thead{display:none}
+  table,tbody{display:block}
+  tbody tr{display:grid;grid-template-columns:104px 1fr}
+  tbody th{width:auto}
+  tbody td{display:none;height:92px;font-size:16px;border-right:0}
+  tbody td.show{display:block}
+  .foot a{margin-left:0}
+  .docs ul{columns:1}
+  .check label{padding:13px 18px}.score{padding:20px 18px}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
-<header class="nav" id="nav">
+<div class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="/static/branding/docura-logo.png" alt="">Docura</a>
-    <nav class="links" aria-label="Разделы">
-      <a href="#how" data-i="nav_how">Как это работает</a>
-      <a href="#docs" data-i="nav_docs">Документы</a>
-      <a href="#prices" data-i="nav_prices">Цены</a>
-      <a href="#faq" data-i="nav_faq">Вопросы</a>
-    </nav>
-    <div class="nav-right">
-      <div class="seg" role="group" aria-label="Язык">
-        <button type="button" data-lang="ru" aria-pressed="true">RU</button>
-        <button type="button" data-lang="kz" aria-pressed="false">KZ</button>
-      </div>
-      <a class="btn btn-tint btn-s hide-s" href="https://t.me/docurakz_bot?start=cabinet" data-i="login">Войти</a>
-      <a class="btn btn-fill btn-s" href="https://t.me/docurakz_bot" data-i="start_short">Начать</a>
-    </div>
-  </div>
-</header>
-
-<main id="top">
-  <div class="wrap hero">
-    <div>
-      <div class="eyebrow" data-i="eyebrow">Для воспитателей детского сада</div>
-      <h1 data-i="h1">Циклограмма на неделю за&nbsp;пару минут</h1>
-      <p class="lead" data-i="lead">Ответьте боту в Telegram на несколько вопросов, и он пришлёт готовый Word: циклограмму, перспективный план, карту развития или сценарий утренника.</p>
-      <div class="cta">
-        <a class="btn btn-fill" href="https://t.me/docurakz_bot">
-          <svg class="tg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.6 2.7c.9-.3 1.6.2 1.3 1.6z"/></svg>
-          <span data-i="cta">Открыть в Telegram</span>
-        </a>
-        <a class="btn btn-tint" href="#how" data-i="cta2">Как это работает</a>
-      </div>
-      <p class="note" data-i="note">3 документа бесплатно. Карта и регистрация на сайте не нужны.</p>
-    </div>
-
-    <div class="phone" aria-label="Пример переписки с ботом">
-      <div class="screen">
-        <div class="bar"><img src="/static/branding/docura-logo.png" alt=""><div><b>Docura</b><span data-i="online">бот</span></div></div>
-        <div class="chat">
-          <div class="msg me" data-i="m1">Циклограмма, средняя группа, тема «Зима»</div>
-          <div class="msg bot" data-i="m2">На какую неделю?</div>
-          <div class="msg me" data-i="m3">22–26 декабря, в пятницу утренник</div>
-          <div class="msg bot" data-i="m4">Готово. Утренник поставила в пятницу.</div>
-          <div class="msg bot"><div class="file"><i>W</i><div><b data-i="fname">Циклограмма_Зима.docx</b><small data-i="fmeta">по форме приказа №130</small></div></div></div>
+    <header class="nav">
+      <a class="brand" href="#top"><img src="/static/branding/docura-logo.png" alt="">Docura</a>
+      <nav class="links" aria-label="Разделы">
+        <a href="#license" data-i="n1">Заведующей</a>
+        <a href="#how" data-i="n2">Как работает</a>
+        <a href="#prices" data-i="n3">Цены</a>
+      </nav>
+      <div class="right">
+        <a class="login" href="https://t.me/docurakz_bot?start=cabinet" data-i="login">Войти</a>
+        <div class="lang" role="group" aria-label="Тіл / Язык">
+          <button type="button" data-lang="kz" aria-pressed="false">Қаз</button>
+          <button type="button" data-lang="ru" aria-pressed="true">Рус</button>
         </div>
       </div>
+    </header>
+    <div class="hero">
+      <h1 data-i="h1">Документы садика готовы за пару минут</h1>
+      <div>
+        <p data-i="lead">Воспитатель отвечает на несколько вопросов в Telegram и получает Word: циклограмму, план или карту развития. На казахском или русском.</p>
+        <div class="cta">
+          <a class="btn b1" href="https://t.me/docurakz_bot?start=s_site"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.6 2.7c.9-.3 1.6.2 1.3 1.6z"/></svg><span data-i="cta">Открыть в Telegram</span></a>
+          <a class="btn b2" href="https://t.me/docurakz_bot?start=sadik" data-i="cta2">Подключить садик</a>
+        </div>
+        <p class="free" data-i="free">3 документа бесплатно, карта не нужна.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="sheet" id="demo">
+      <div class="tools">
+        <div id="themes"><span data-i="d_theme">Тема недели</span></div>
+        <button class="chip" id="event" type="button" aria-pressed="false" data-i="d_event">Утренник в пятницу</button>
+        <div class="state" id="state" aria-live="polite"></div>
+      </div>
+      <div class="days" id="days"></div>
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+      <div class="foot"><span data-i="d_note">Это сокращённый пример. В документе из бота 23 строки, по форме приказа № 130.</span><a id="sample" href="/static/samples/cyclogram_ru.docx" download data-i="d_file">Скачать полный пример в Word</a></div>
     </div>
   </div>
 
-  <section id="how">
-    <div class="wrap">
-      <h2 class="title" data-i="how_h">Три шага до готового документа</h2>
-      <p class="sub" data-i="how_p">Шаблоны искать не нужно. Всё происходит в обычном чате.</p>
-      <div class="steps">
-        <div class="step"><div class="n" data-i="s1n">Шаг 1</div><h3 data-i="s1h">Выберите документ</h3><p data-i="s1p">Кнопкой в меню или просто напишите, что нужно.</p><div class="eg" data-i="s1e">«Перспективный план на январь»</div></div>
-        <div class="step"><div class="n" data-i="s2n">Шаг 2</div><h3 data-i="s2h">Ответьте на 3–4 вопроса</h3><p data-i="s2p">Группа, даты, тема. Имя и садик бот запомнит и больше не спросит.</p><div class="eg" data-i="s2e">Язык документа: русский или казахский?</div></div>
-        <div class="step"><div class="n" data-i="s3n">Шаг 3</div><h3 data-i="s3h">Получите Word</h3><p data-i="s3p">Файл придёт в чат через минуту. Проверьте, поправьте, если нужно, и распечатайте.</p><div class="eg">Перспективный_план.docx</div></div>
+  <section id="license">
+    <div class="wrap lic">
+      <div>
+        <h2 data-i="l_h">Заведующей: готов ли садик к лицензии</h2>
+        <p class="under" data-i="l_p">С 1 января 2027 года в Казахстане вводят лицензирование детских садов. Отметьте, что у вас уже есть. В боте все 10 требований приказа, чем подтвердить каждое, расчёт кадров и отчёт в Word.</p>
+        <a class="btn b1" href="https://t.me/docurakz_bot?start=license" data-i="l_b">Проверить свой садик</a>
+      </div>
+      <div class="check">
+        <div class="score" aria-live="polite"><b id="score"></b><div class="meter" id="meter"></div></div>
+        <div id="checks"></div>
       </div>
     </div>
   </section>
 
-  <section id="docs">
-    <div class="wrap">
-      <h2 class="title" data-i="docs_h">Документы, которые пишет воспитатель</h2>
-      <p class="sub" data-i="docs_p">На русском и казахском, по формам, принятым в садах Казахстана.</p>
-      <div class="docs">
-        <div>
-          <div class="cap" data-i="cap1">Планирование</div>
-          <div class="group">
-            <div class="cell"><span class="ico" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><div class="t" data-i="k_cycle">Циклограмма на неделю</div><div class="d" data-i="k_cycle_d">По форме приказа №130</div></div></div>
-            <div class="cell"><span class="ico" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div><div class="t" data-i="k_persp">Перспективный план</div><div class="d" data-i="k_persp_d">На месяц, под возраст группы</div></div></div>
-            <div class="cell"><span class="ico" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/></svg></span><div><div class="t" data-i="k_theme">Тематический план</div></div></div>
-            <div class="cell"><span class="ico" style="background:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></span><div><div class="t" data-i="k_act">Технологическая карта ОУД</div></div></div>
-          </div>
-        </div>
-        <div>
-          <div class="cap" data-i="cap2">Дети и родители</div>
-          <div class="group">
-            <div class="cell"><span class="ico" style="background:var(--orange)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><div><div class="t" data-i="k_card">Карта развития ребёнка</div><div class="d" data-i="k_card_d">Пять строк наблюдений или пустой бланк</div></div></div>
-            <div class="cell"><span class="ico" style="background:var(--pink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><div><div class="t" data-i="k_char">Характеристика воспитанника</div></div></div>
-            <div class="cell"><span class="ico" style="background:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"/></svg></span><div><div class="t" data-i="k_mat">Сценарий утренника</div></div></div>
-            <div class="cell"><span class="ico" style="background:var(--red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span><div><div class="t" data-i="k_par">Письмо и объявление для родителей</div></div></div>
-            <div class="cell"><span class="ico" style="background:#8E8E93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l3 3v15H6z"/><path d="M9 12h6M9 16h6"/></svg></span><div><div class="t" data-i="k_more">Отчёт, справка, заявление на отпуск</div></div></div>
-          </div>
-        </div>
+  <section id="how">
+    <div class="wrap how">
+      <div class="phone"><video id="video" controls playsinline preload="none" poster="/static/video/poster_ru.jpg" src="/static/video/howto_ru.mp4"></video></div>
+      <div>
+        <h2 data-i="h_h">Всё происходит в обычном чате</h2>
+        <ol>
+          <li><div><h3 data-i="s1">Выберите документ</h3><p data-i="s1p">Кнопкой в меню. Или напишите, как коллеге: «Циклограмма, средняя группа, тема Зима».</p></div></li>
+          <li><div><h3 data-i="s2">Ответьте на 3–4 вопроса</h3><p data-i="s2p">Группа, даты, тема. Имя и садик бот запомнит и больше не спросит.</p></div></li>
+          <li><div><h3 data-i="s3">Получите Word</h3><p data-i="s3p">Файл приходит в чат. Просмотрите, поправьте своё и распечатайте.</p></div></li>
+        </ol>
       </div>
+    </div>
+  </section>
 
-      <div class="split">
-        <div class="tile">
-          <h3 data-i="r1h">На русском и на казахском</h3>
-          <p data-i="r1p">Язык выбираете для каждого документа. Вопросы, заголовки и таблицы тоже будут на нём.</p>
-          <div class="pair">
-            <div><b>RU</b>Тема недели: Зима</div>
-            <div><b>KZ</b>Аптаның тақырыбы: Қыс</div>
-          </div>
-        </div>
-        <div class="tile">
-          <h3 data-i="r2h">Помнит вашу группу</h3>
-          <p data-i="r2p">Добавьте детей один раз. Для характеристики или карты останется выбрать имя.</p>
-          <div class="kids">
-            <div class="cell"><span class="av" style="background:var(--blue)">АН</span><div class="t">Айсулу Н.</div><div class="r" data-i="g1">Солнышко</div></div>
-            <div class="cell"><span class="av" style="background:var(--orange)">ДК</span><div class="t">Данияр К.</div><div class="r" data-i="g1">Солнышко</div></div>
-            <div class="cell"><span class="av" style="background:var(--green)">МС</span><div class="t">Мирас С.</div><div class="r" data-i="g1">Солнышко</div></div>
-          </div>
-        </div>
-      </div>
+  <section class="docs">
+    <div class="wrap">
+      <h2 data-i="k_h">Что бот уже умеет делать</h2>
+      <ul>
+        <li data-i="k1">Циклограмма на неделю</li><li data-i="k2">Перспективный план</li><li data-i="k3">Тематический план</li><li data-i="k4">Технологическая карта занятия</li>
+        <li data-i="k5">Карта развития ребёнка</li><li data-i="k6">Мониторинг группы</li><li data-i="k7">Характеристика ребёнка</li><li data-i="k8">Сценарий утренника</li>
+        <li data-i="k9">План работы с родителями</li><li data-i="k10">Протокол родительского собрания</li><li data-i="k11">Отчёт воспитателя</li><li data-i="k12">Письма, справки и заявления</li>
+      </ul>
     </div>
   </section>
 
   <section id="prices">
     <div class="wrap">
-      <h2 class="title" data-i="pr_h">Начните бесплатно</h2>
-      <p class="sub" data-i="pr_p">Первые 3 документа бесплатно. Дальше подписка на месяц или год, оплата через Kaspi.</p>
+      <h2 data-i="p_h">Цены</h2>
       <div class="prices">
-        <div class="price">
-          <h3 data-i="p0">Бесплатно</h3>
-          <div class="sum">0 ₸</div><div class="per" data-i="p0s">навсегда</div>
-          <ul><li data-i="p0a">3 документа любого типа</li><li data-i="p0b">Русский и казахский</li><li data-i="p0c">Файл Word</li></ul>
-          <a class="btn btn-tint" href="https://t.me/docurakz_bot" data-i="try">Попробовать</a>
-        </div>
-        <div class="price pick">
-          <span class="tag" data-i="popular">Чаще выбирают</span>
-          <h3>PRO</h3>
-          <div class="sum">4 990 ₸</div><div class="per" data-i="pmy">в месяц или 29 900 ₸ в год</div>
-          <ul><li data-i="pa">Документы без ограничений</li><li data-i="pb">Список детей группы</li><li data-i="pc">Голосовые сообщения</li><li data-i="pd">Свои шаблоны Word</li></ul>
-          <a class="btn btn-fill" href="https://t.me/docurakz_bot" data-i="choose">Подключить</a>
-        </div>
-        <div class="price">
-          <h3>MAX</h3>
-          <div class="sum">7 490 ₸</div><div class="per" data-i="pm">в месяц</div>
-          <ul><li data-i="ma">Всё, что в PRO</li><li data-i="mb">Напоминания по режиму дня</li><li data-i="mc">Отчёт для заведующей</li></ul>
-          <a class="btn btn-tint" href="https://t.me/docurakz_bot" data-i="choose">Подключить</a>
-        </div>
+        <div class="p"><h3 data-i="p1">Весь садик</h3><strong>149 000 ₸</strong><em data-i="p1s">в год или 14 900 ₸ в месяц</em>
+          <ul><li data-i="p1a">До 10 педагогов, каждый в своём Telegram</li><li data-i="p1b">Все документы воспитателя</li><li data-i="p1c">Педагоги подключаются по одной ссылке</li></ul>
+          <a class="btn b1" href="https://t.me/docurakz_bot?start=sadik" data-i="cta2">Подключить садик</a></div>
+        <div class="p"><h3 data-i="p2">Один воспитатель</h3><strong>4 990 ₸</strong><em data-i="p2s">в месяц или 29 900 ₸ в год</em>
+          <ul><li data-i="p2a">Документы без лимита</li><li data-i="p2b">Список детей группы</li><li data-i="p2c">Свои шаблоны Word</li></ul>
+          <a class="btn b2" href="https://t.me/docurakz_bot?start=s_site" data-i="p2x">Подключить PRO</a></div>
+        <div class="p"><h3 data-i="p3">Попробовать</h3><strong>0 ₸</strong><em data-i="p3s">без карты</em>
+          <ul><li data-i="p3a">3 любых документа</li><li data-i="p3b">Казахский и русский</li><li data-i="p3c">Файл Word</li></ul>
+          <a class="btn b2" href="https://t.me/docurakz_bot?start=s_site" data-i="p3x">Начать</a></div>
       </div>
-      <div class="group org">
-        <div class="cell"><span class="ico" style="background:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg></span><div><div class="t" data-i="school_t">Для детского сада</div><div class="d" data-i="school_d">149 000 ₸ в год или 14 900 ₸ в месяц, до 10 педагогов</div></div><a class="r btn btn-tint btn-s" href="https://t.me/docurakz_bot?start=support" data-i="write">Написать</a></div>
-      </div>
+      <p class="max" data-i="p_m">Больше 10 педагогов? Напишите, посчитаем отдельно. Есть и тариф MAX за 7 490 ₸ в месяц: всё из PRO и напоминания по режиму дня.</p>
     </div>
   </section>
 
-  <section id="faq">
-    <div class="wrap">
-      <h2 class="title" data-i="faq_h">Частые вопросы</h2>
-      <div class="group faq">
-        <details><summary data-i="q1">Документ будет соответствовать требованиям?</summary><p data-i="a1">Циклограмма и перспективный план собраны по форме приказа №130. Можно загрузить и свой образец. Перед сдачей всё равно просмотрите документ: у каждого сада бывают свои мелкие требования.</p></details>
-        <details><summary data-i="q2">Нужно ли что-то устанавливать?</summary><p data-i="a2">Нет. Достаточно Telegram на телефоне или компьютере. Кабинет на сайте открывается из бота одной кнопкой.</p></details>
-        <details><summary data-i="q3">Можно ли использовать свой шаблон?</summary><p data-i="a3">Да. Пришлите свой файл Word, и бот будет заполнять документы по его структуре.</p></details>
-        <details><summary data-i="q4">Что с данными детей?</summary><p data-i="a4">Храним только то, что нужно для документов: ваш профиль и имена детей группы. ИИН и диагнозы вписывать не нужно. Данные не передаём третьим лицам.</p></details>
-        <details><summary data-i="q5">Как оплатить подписку?</summary><p data-i="a5">Переводом через Kaspi. Отправьте чек в бот, подписка включится после проверки.</p></details>
-      </div>
-    </div>
+  <section>
+    <div class="wrap"><div class="faq">
+      <h2 data-i="f_h">Что обычно спрашивают</h2>
+      <details><summary data-i="q1">Примут ли документ на проверке?</summary><p data-i="a1">Циклограмма и перспективный план собраны по форме приказа № 130. Можно загрузить и свой образец. Перед сдачей документ всё равно нужно просмотреть: у каждого садика есть свои требования.</p></details>
+      <details><summary data-i="q2">Нужно что-то устанавливать?</summary><p data-i="a2">Нет, хватит Telegram на телефоне или компьютере.</p></details>
+      <details><summary data-i="q3">Где хранятся данные детей?</summary><p data-i="a3">Мы храним только то, что нужно для документов: ваш профиль и имена детей группы. ИИН и диагнозы вписывать не нужно. Тексты готовит ИИ-сервис, поэтому лишнего о ребёнке лучше не писать.</p></details>
+      <details><summary data-i="q4">Как оплатить?</summary><p data-i="a4">Переводом через Kaspi. Отправьте чек в бот, подписка включится после проверки.</p></details>
+    </div></div>
   </section>
-
-  <div class="wrap">
-    <div class="final">
-      <h2 data-i="fin_h">Циклограмму на следующую неделю можно сделать сейчас</h2>
-      <p data-i="fin_p">Откройте бота, назовите группу и тему, и через минуту файл будет у вас.</p>
-      <a class="btn btn-fill" href="https://t.me/docurakz_bot">
-        <svg class="tg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.6 2.7c.9-.3 1.6.2 1.3 1.6z"/></svg>
-        <span data-i="cta">Открыть в Telegram</span>
-      </a>
-    </div>
-  </div>
 </main>
 
-<footer>
+<div class="end">
   <div class="wrap">
-    <span>© 2026 Docura</span>
-    <span><a href="https://t.me/docurakz_bot">@docurakz_bot</a></span>
+    <h2 data-i="e_h">Попробуйте на своей следующей неделе</h2>
+    <div class="cta"><a class="btn b1" href="https://t.me/docurakz_bot?start=s_site" data-i="cta">Открыть в Telegram</a><a class="btn b2" href="https://t.me/docurakz_bot?start=sadik" data-i="cta2">Подключить садик</a></div>
+    <footer><span>© 2026 Docura, <span data-i="city">Актобе</span></span><a href="https://t.me/docurakz_bot">Telegram</a><a href="https://www.instagram.com/docurakz/">Instagram</a></footer>
   </div>
-</footer>
+</div>
 
 <script>
-const KZ = {
-  nav_how:"Қалай жұмыс істейді", nav_docs:"Құжаттар", nav_prices:"Бағалар", nav_faq:"Сұрақтар",
-  login:"Кіру", start_short:"Бастау",
-  eyebrow:"Балабақша тәрбиешілеріне",
-  h1:"Апталық циклограмма бірнеше минутта",
-  lead:"Telegram-дағы ботқа бірнеше сұраққа жауап беріңіз, ол дайын Word жібереді: циклограмма, перспективалық жоспар, даму картасы немесе ертеңгілік сценарийі.",
-  cta:"Telegram-да ашу", cta2:"Қалай жұмыс істейді",
-  note:"3 құжат тегін. Карта мен сайтта тіркелу қажет емес.",
-  online:"бот",
-  m1:"Циклограмма, ортаңғы топ, тақырыбы «Қыс»", m2:"Қай аптаға?", m3:"22–26 желтоқсан, жұмада ертеңгілік", m4:"Дайын. Ертеңгілікті жұмаға қойдым.",
-  fname:"Циклограмма_Қыс.docx", fmeta:"№130 бұйрық нысаны бойынша",
-  how_h:"Дайын құжатқа дейін үш қадам", how_p:"Үлгі іздеудің қажеті жоқ. Бәрі қарапайым чатта.",
-  s1n:"1-қадам", s1h:"Құжатты таңдаңыз", s1p:"Мәзірдегі батырмамен немесе не керегін жаза салыңыз.", s1e:"«Қаңтарға перспективалық жоспар»",
-  s2n:"2-қадам", s2h:"3–4 сұраққа жауап беріңіз", s2p:"Топ, күндер, тақырып. Аты-жөніңіз бен балабақшаны бот есте сақтайды.", s2e:"Құжат тілі: орысша ма, қазақша ма?",
-  s3n:"3-қадам", s3h:"Word файлын алыңыз", s3p:"Файл бір минутта чатқа келеді. Тексеріп, қажет болса түзетіп, басып шығарыңыз.",
-  docs_h:"Тәрбиеші жазатын құжаттар", docs_p:"Орыс және қазақ тілдерінде, Қазақстан балабақшаларында қабылданған нысандар бойынша.",
-  cap1:"Жоспарлау", cap2:"Балалар және ата-аналар",
-  k_cycle:"Апталық циклограмма", k_cycle_d:"№130 бұйрық нысаны бойынша", k_persp:"Перспективалық жоспар", k_persp_d:"Айға, топ жасына сай",
-  k_theme:"Тақырыптық жоспар", k_act:"ҰОҚ технологиялық картасы",
-  k_card:"Баланың даму картасы", k_card_d:"Бес жол бақылау немесе бос бланк", k_char:"Тәрбиеленуші мінездемесі", k_mat:"Ертеңгілік сценарийі",
-  k_par:"Ата-аналарға хат пен хабарландыру", k_more:"Есеп, анықтама, демалыс өтініші",
-  r1h:"Орыс және қазақ тілдерінде", r1p:"Тілді әр құжатқа бөлек таңдайсыз. Сұрақтар, тақырыптар мен кестелер де сол тілде болады.",
-  r2h:"Тобыңызды есте сақтайды", r2p:"Балаларды бір рет қосыңыз. Мінездеме немесе карта үшін тек атын таңдау қалады.", g1:"Күншуақ",
-  pr_h:"Тегін бастаңыз", pr_p:"Алғашқы 3 құжат тегін. Әрі қарай айлық жазылым, Kaspi арқылы төлем.",
-  p0:"Тегін", p0s:"мерзімсіз", p0a:"Кез келген 3 құжат", p0b:"Орыс және қазақ тілдері", p0c:"Word файлы", try:"Байқап көру",
-  popular:"Жиі таңдайды", pm:"айына", pmy:"айына немесе жылына 29 900 ₸", pa:"Құжаттар шектеусіз", pb:"Топ балаларының тізімі", pc:"Дауыстық хабарламалар", pd:"Өз Word үлгілеріңіз", choose:"Қосу",
-  ma:"PRO-дағының бәрі", mb:"Күн тәртібі бойынша еске салғыштар", mc:"Меңгерушіге есеп",
-  school_t:"Балабақша үшін", school_d:"жылына 149 000 ₸ немесе айына 14 900 ₸, 10 педагогқа дейін", write:"Жазу",
-  faq_h:"Жиі қойылатын сұрақтар",
-  q1:"Құжат талаптарға сай бола ма?", a1:"Циклограмма мен перспективалық жоспар №130 бұйрық нысаны бойынша жасалады. Өз үлгіңізді де жүктеуге болады. Тапсырмас бұрын құжатты бәрібір қарап шығыңыз: әр балабақшаның өз шағын талаптары болады.",
-  q2:"Бірдеңе орнату керек пе?", a2:"Жоқ. Телефонда немесе компьютерде Telegram болса жеткілікті. Сайттағы кабинет боттан бір батырмамен ашылады.",
-  q3:"Өз үлгімді қолдануға бола ма?", a3:"Иә. Өз Word файлыңызды жіберіңіз, бот құжаттарды соның құрылымы бойынша толтырады.",
-  q4:"Балалардың деректері қайда?", a4:"Тек құжаттарға керегін сақтаймыз: профиліңіз бен топ балаларының аты. ЖСН мен диагноздарды жазудың қажеті жоқ. Деректерді үшінші тұлғаларға бермейміз.",
-  q5:"Жазылымды қалай төлеймін?", a5:"Kaspi арқылы аударыммен. Чекті ботқа жіберіңіз, тексерістен кейін жазылым қосылады.",
-  fin_h:"Келесі аптаның циклограммасын дәл қазір жасауға болады", fin_p:"Ботты ашып, топ пен тақырыпты айтыңыз, бір минуттан кейін файл сізде."
-};
-const RU = {};
-document.querySelectorAll('[data-i]').forEach(el => { if (!(el.dataset.i in RU)) RU[el.dataset.i] = el.textContent; });
+const KZ={n1:"Меңгерушіге",n2:"Қалай жұмыс істейді",n3:"Бағасы",login:"Кіру",
+h1:"Балабақша құжаттары бірнеше минутта дайын",
+lead:"Тәрбиеші Telegram-да бірнеше сұраққа жауап береді де, Word файлын алады: циклограмма, жоспар немесе даму картасы. Қазақша немесе орысша.",
+cta:"Telegram-да ашу",cta2:"Балабақшаны қосу",free:"3 құжат тегін, карта қажет емес.",
+d_theme:"Апта тақырыбы",d_event:"Жұмада ертеңгілік",d_note:"Бұл қысқартылған үлгі. Боттан келетін құжатта 23 жол бар, № 130 бұйрықтың нысаны бойынша.",d_file:"Толық үлгіні Word-та жүктеу",
+l_h:"Меңгерушіге: балабақша лицензияға дайын ба",
+l_p:"2027 жылғы 1 қаңтардан бастап Қазақстанда балабақшаларды лицензиялау енгізіледі. Сізде не бар екенін белгілеңіз. Ботта бұйрықтың 10 талабының бәрі, әрқайсысын немен растау керегі, кадр есебі және Word есебі бар.",
+l_b:"Балабақшамды тексеру",
+h_h:"Бәрі кәдімгі чатта өтеді",s1:"Құжатты таңдаңыз",s1p:"Мәзірдегі батырмамен. Немесе әріптеске жазғандай жазыңыз: «Циклограмма, ортаңғы топ, тақырыбы Қыс».",
+s2:"3–4 сұраққа жауап беріңіз",s2p:"Топ, күндер, тақырып. Аты-жөніңіз бен балабақшаны бот есте сақтап, қайта сұрамайды.",
+s3:"Word файлын алыңыз",s3p:"Файл чатқа келеді. Қарап шығып, өзіңізше түзетіп, басып шығарыңыз.",
+k_h:"Бот қазір не істей алады",k1:"Апталық циклограмма",k2:"Перспективалық жоспар",k3:"Тақырыптық жоспар",k4:"Іс-әрекеттің технологиялық картасы",k5:"Баланың даму картасы",k6:"Топ мониторингі",k7:"Баланың мінездемесі",k8:"Ертеңгілік сценарийі",k9:"Ата-аналармен жұмыс жоспары",k10:"Ата-аналар жиналысының хаттамасы",k11:"Тәрбиеші есебі",k12:"Хаттар, анықтамалар, өтініштер",
+p_h:"Бағасы",p1:"Бүкіл балабақша",p1s:"жылына немесе айына 14 900 ₸",p1a:"10 педагогке дейін, әрқайсысы өз Telegram-ында",p1b:"Тәрбиешінің барлық құжаттары",p1c:"Педагогтер бір сілтемемен қосылады",
+p2:"Бір тәрбиеші",p2s:"айына немесе жылына 29 900 ₸",p2a:"Құжаттар шектеусіз",p2b:"Топ балаларының тізімі",p2c:"Өз Word үлгілеріңіз",p2x:"PRO қосу",
+p3:"Байқап көру",p3s:"картасыз",p3a:"Кез келген 3 құжат",p3b:"Қазақша және орысша",p3c:"Word файлы",p3x:"Бастау",
+p_m:"Педагогтер 10-нан көп пе? Жазыңыз, бөлек есептейміз. Айына 7 490 ₸ тұратын MAX тарифі де бар: PRO-дағының бәрі және күн тәртібі бойынша еске салу.",
+f_h:"Жиі сұрайтын сұрақтар",q1:"Тексеру кезінде құжат қабылдана ма?",a1:"Циклограмма мен перспективалық жоспар № 130 бұйрықтың нысаны бойынша жасалады. Өз үлгіңізді де жүктей аласыз. Тапсырмас бұрын құжатты бәрібір қарап шығу керек: әр балабақшаның өз талаптары бар.",
+q2:"Бірдеңе орнату керек пе?",a2:"Жоқ, телефондағы немесе компьютердегі Telegram жеткілікті.",
+q3:"Балалардың деректері қайда сақталады?",a3:"Тек құжатқа керегін сақтаймыз: профиліңіз бен топ балаларының аты. ЖСН мен диагноз жазудың қажеті жоқ. Мәтінді ЖИ сервисі дайындайды, сондықтан бала туралы артық мәлімет жазбаған дұрыс.",
+q4:"Қалай төлеймін?",a4:"Kaspi арқылы аударыммен. Чекті ботқа жіберіңіз, тексерілген соң жазылым қосылады.",
+e_h:"Келесі аптаңызбен байқап көріңіз",city:"Ақтөбе"};
+const RU={};document.querySelectorAll('[data-i]').forEach(e=>{if(!(e.dataset.i in RU))RU[e.dataset.i]=e.textContent});
+
+const D={
+ru:{days:["Понедельник","Вторник","Среда","Четверг","Пятница"],sh:["Пн","Вт","Ср","Чт","Пт"],rows:["Занятия","Прогулка","Игры"],head:"Режим дня",busy:"Заполняю",done:"Готово",
+ ev:["Утренник для родителей","Короткая прогулка до утренника","Песни и хоровод с гостями"],
+ score:n=>n===0?"Отметьте, что уже есть":n===5?"Все пять отмечены. Проверьте остальные в боте":"Отмечено "+n+" из 5",
+ checks:["Планы, циклограммы и карты развития утверждены","У 75% педагогов это основное место работы","Есть медкабинет или договор с медорганизацией","Помещение своё или в аренде от 5 лет","Педагоги прошли курсы за последние 3 года"],
+ themes:[
+ {n:"Зима",c:[["Математика: один и много снежинок","Рисование: снегопад","Окружающий мир: что такое лёд","Казахский: «Қыс» и «қар»","Аппликация: снежинка"],["Смотрим на ветки в снегу","Кормим синиц у кормушки","Ищем следы на снегу","Строим снежный вал","Игра «Зайцы и волк»"],["«Оденем куклу на прогулку»","«Снежная карусель»","«Собери снеговика»","Ақ сүйек, национальная игра","«Назови зимнее слово»"]]},
+ {n:"Наурыз",c:[["Рисование: узор «қошқар мүйіз»","Казахский: слова праздника","Лепка: баурсаки","Музыка: песня о весне","Аппликация: юрта"],["Ищем первые почки","Слушаем весенних птиц","Поливаем саженец","Смотрим, как тает снег","Игра «Көкпар» с мячом"],["«Собери юрту»","«Асық ату»","«Накроем дастархан»","«Тақия тастамақ»","«Угадай инструмент»"]]},
+ {n:"Моя семья",c:[["Речь: рассказ о маме","Математика: кто выше, кто ниже","Рисование: мой дом","Казахский: «ата», «әже»","Конструирование: наш двор"],["Кто пришёл за нами сегодня","Помогаем подмести участок","Смотрим на дома вокруг","Игра «Найди пару»","Рисуем мелом семью"],["«Дочки-матери»","«Чьи это вещи»","«Накорми гостей»","«Кто что делает дома»","«Скажи ласково»"]]}]},
+kz:{days:["Дүйсенбі","Сейсенбі","Сәрсенбі","Бейсенбі","Жұма"],sh:["Дс","Сс","Ср","Бс","Жм"],rows:["Іс-әрекет","Серуен","Ойын"],head:"Күн тәртібі",busy:"Толтырып жатырмын",done:"Дайын",
+ ev:["Ата-аналарға ертеңгілік","Ертеңгілік алдында қысқа серуен","Қонақтармен ән айту"],
+ score:n=>n===0?"Сізде барын белгілеңіз":n===5?"Бесеуі де белгіленді. Қалғанын ботта тексеріңіз":"Белгіленді: "+n+"/5",
+ checks:["Жоспар, циклограмма, даму карталары бекітілген","Педагогтердің 75%-ына бұл негізгі жұмыс орны","Медициналық кабинет немесе шарт бар","Ғимарат меншікте не 5 жылдан ұзақ жалда","Педагогтер соңғы 3 жылда курстан өткен"],
+ themes:[
+ {n:"Қыс",c:[["Математика: қар үлпектерін санаймыз","Сурет салу: қар үлпегі","Қоршаған орта: қыс белгілері","Қазақ тілі: «қар», «мұз»","Құрастыру: қыстағы үй"],["Қардағы ізді бақылаймыз","Құстарға жем шашамыз","Ағаштағы мұзды көреміз","Жолды бірге тазалаймыз","«Аюды аулаймыз» ойыны"],["«Аяздың сыйлары»","«Суық — жылы»","«Лото: Қыс»","«Ақ сүйек» ұлттық ойыны","«Кім жылдам?»"]]},
+ {n:"Наурыз",c:[["Сурет салу: қошқар мүйіз өрнегі","Қазақ тілі: мереке сөздері","Мүсіндеу: бауырсақ","Музыка: көктем туралы ән","Жапсыру: киіз үй"],["Алғашқы бүршіктерді іздейміз","Көктем құстарын тыңдаймыз","Көшетке су құямыз","Қардың еруін бақылаймыз","Доппен «Көкпар» ойыны"],["«Киіз үй құрастыр»","«Асық ату»","«Дастарқан жаямыз»","«Тақия тастамақ»","«Аспапты тап»"]]},
+ {n:"Менің отбасым",c:[["Сөйлеу: анам туралы әңгіме","Математика: кім биік, кім аласа","Сурет салу: менің үйім","Қазақ тілі: «ата», «әже»","Құрастыру: біздің аула"],["Бүгін бізді кім алып кетеді","Алаңды сыпыруға көмектесеміз","Айналадағы үйлерді көреміз","«Жұбыңды тап» ойыны","Бормен отбасын саламыз"],["«Отбасы» рөлдік ойыны","«Бұл кімнің заты?»","«Қонақ күту»","«Үйде кім не істейді?»","«Жылы сөз айт»"]]}]}};
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let L='ru',theme=0,ev=false,day=0,run=0;
+const marks=new Set();
+
+function tools(){
+  const T=$('themes');T.querySelectorAll('button').forEach(b=>b.remove());
+  D[L].themes.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t.n;b.setAttribute('aria-pressed',i===theme);b.onclick=()=>{theme=i;tools();fill()};T.append(b)});
+  $('event').setAttribute('aria-pressed',ev);
+  $('head').innerHTML='<th>'+D[L].head+'</th>'+D[L].days.map(x=>'<th>'+x+'</th>').join('');
+  $('days').innerHTML='';D[L].sh.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.setAttribute('aria-label',D[L].days[i]);b.setAttribute('aria-pressed',i===day);b.onclick=()=>{day=i;show()};$('days').append(b)});
+}
+function show(){[...$('days').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===day));
+  document.querySelectorAll('#body tr').forEach(r=>r.querySelectorAll('td').forEach((c,i)=>c.classList.toggle('show',i===day)))}
+function text(r,d){return ev&&d===4?D[L].ev[r]:D[L].themes[theme].c[r][d]}
+async function fill(){
+  const id=++run,B=$('body');
+  B.innerHTML=D[L].rows.map((n,r)=>'<tr class="r'+r+'"><th scope="row">'+n+'</th>'+'<td class="wait"></td>'.repeat(5)+'</tr>').join('');show();
+  const put=(r,d,s)=>{const c=B.rows[r].cells[d+1];c.className=(ev&&d===4?'ev ':'')+(d===day?'show':'');c.textContent=s};
+  const st=$('state');
+  if(calm){for(let d=0;d<5;d++)for(let r=0;r<3;r++)put(r,d,text(r,d));st.className='state';st.textContent=D[L].done;return}
+  st.className='state busy';st.textContent=D[L].busy;
+  const order=[...Array(5).keys()];if(day)order.unshift(...order.splice(day,1));
+  for(const d of order)for(let r=0;r<3;r++){
+    const s=text(r,d);
+    for(let k=3;k<s.length+4;k+=4){if(id!==run)return;put(r,d,s.slice(0,Math.max(k,0)));await new Promise(q=>setTimeout(q,14))}
+  }
+  st.className='state';st.textContent=D[L].done;
+}
+function checks(){
+  $('checks').innerHTML='';D[L].checks.forEach((x,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=marks.has(i);c.onchange=()=>{c.checked?marks.add(i):marks.delete(i);score()};l.append(c,x);$('checks').append(l)});score()}
+function score(){$('score').textContent=D[L].score(marks.size);$('meter').innerHTML=[0,1,2,3,4].map(i=>'<i class="'+(i<marks.size?'on':'')+'"></i>').join('')}
+$('event').onclick=()=>{ev=!ev;if(ev)day=4;tools();fill()};
 
 function setLang(l){
-  const d = l === 'kz' ? KZ : RU;
-  document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
-  document.querySelectorAll('[data-i]').forEach(el => { const v = d[el.dataset.i]; if (v) el.textContent = v; });
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  try { localStorage.setItem('docura_lang', l); } catch (e) {}
+  L=l;const d=l==='kz'?KZ:RU;document.documentElement.lang=l==='kz'?'kk':'ru';
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=d[e.dataset.i];if(v)e.textContent=v});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));
+  $('sample').href='/static/samples/cyclogram_'+l+'.docx';
+  const v=$('video');v.pause();v.poster='/static/video/poster_'+l+'.jpg';v.src='/static/video/howto_'+l+'.mp4';
+  try{localStorage.setItem('docura_lang',l)}catch(e){}
+  tools();fill();checks();
 }
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-try { if (localStorage.getItem('docura_lang') === 'kz') setLang('kz'); } catch (e) {}
-
-const nav = document.getElementById('nav');
-addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+let saved='ru';try{saved=localStorage.getItem('docura_lang')||'ru'}catch(e){}
+setLang(saved==='kz'?'kz':'ru');
 </script>
 </body>
 </html>
