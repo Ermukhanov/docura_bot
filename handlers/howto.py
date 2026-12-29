@@ -40,7 +40,7 @@ class HowtoHandler:
             await message.reply_text("Видео скоро появится." if lang == "ru" else "Видео жақында шығады.")
             return
         ru = lang == "ru"
-        caption = ("Как сделать первый документ. Теперь попробуйте сами 👇" if ru else "Алғашқы құжатты қалай жасау керек. Енді өзіңіз байқап көріңіз 👇")
+        caption = ("Как сделать первый документ. Теперь попробуйте сами 👇" if ru else "Алғашқы құжатты қалай жасау керек. Енді өзіңіз байқап көріңіз 👇\n\nДауыс: ISSAI KazakhTTS2, CC BY 4.0")
         markup = InlineKeyboardMarkup([[InlineKeyboardButton("🧸 Циклограмма на неделю" if ru else "🧸 Апталық циклограмма", callback_data="onboard_doc_cycle")]])
         cache = context.bot_data.setdefault("howto_file_ids", {})
         kwargs = dict(caption=caption, reply_markup=markup, supports_streaming=True, width=1080, height=1920)
