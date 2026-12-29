@@ -173,8 +173,8 @@ def _strip_none_values(content: str, keep_signatures: bool = False) -> str:
     content = _re.sub(r"(?im)^(\s*[^:\n]{1,60}:\s*)(?:None|null|nan)\s*$", r"\1____________________", content)
     # Генератор сам ставит блок подписей в конце. Если модель тоже написала
     # «Учитель: ____ / Директор: ____ / Дата / М.П.» — в документе было две подписи.
-    sig = _re.compile(r"^\s*(учитель|классный руководитель|кл\.\s*рук\w*|директор|педагог|воспитатель|руководитель|заведующ\w*|"
-                      r"подпись|дата|м\.\s*п\.?|мұғалім|сынып жетекшісі|басшы|меңгеруші|тәрбиеші|күні|қолы|м\.\s*о\.?|"
+    sig = _re.compile(r"^\s*(?:(?:балабақша|мектеп|топ|аға|старш\w+|детск\w+ сад\w*)\s+)?(аты-жөні|фио|учитель|классный руководитель|кл\.\s*рук\w*|директор|педагог|воспитатель|руководитель|заведующ\w*|"
+                      r"подпись|дата|м\.\s*п\.?|мұғалім|сынып жетекшісі|басшы|меңгеруші\w*|тәрбиеші\w*|күні|қолы|м\.\s*о\.?|"
                       r"teacher|director|head|signature|date|seal)\b[^\n]*$", _re.I)
     # Отметка об ИИ стоит последней строкой: из-за неё подписи над ней не распознавались
     from handlers.rag_base import is_ai_disclaimer
@@ -183,7 +183,7 @@ def _strip_none_values(content: str, keep_signatures: bool = False) -> str:
         return content
     lines = content.rstrip().split("\n")
     cut = len(lines)
-    for k in range(len(lines) - 1, max(-1, len(lines) - 9), -1):
+    for k in range(len(lines) - 1, max(-1, len(lines) - 12), -1):
         ln = lines[k].strip()
         if not ln:
             continue
@@ -288,6 +288,11 @@ def generate_word(content: str, title: str, teacher_name: str = "", director_nam
         _add_application(doc, _strip_none_values(content), title)
     else:
         clean = _strip_none_values(_strip_repeated_title(content, title), registry_doc_type in OWN_SIGNATURES)
+        for _ in range(3):  # название могло повториться двумя-тремя строками подряд
+            again = _strip_repeated_title(clean, title)
+            if again == clean:
+                break
+            clean = again
         _parse_content(doc, re.sub(r"\n\s*\n(\s*\n)+", "\n\n", clean).strip("\n"))
 
     _add_signature_block(doc, teacher_name, director_name, lang, registry_doc_type)
@@ -319,7 +324,12 @@ def _strip_repeated_title(content: str, title: str) -> str:
         words = re.findall(r"\w+", line.lower())
         inside = (line.strip().upper() == line.strip() and 0 < len(words) <= 4
                   and all(any(t[:5] == w[:5] for t in re.findall(r"\w+", title.lower())) for w in words))
-        same_head = same_head or inside
+        # «ТӘРБИЕШІНІҢ АЙЛЫҚ ЕСЕБІ» под «ТӘРБИЕШІ ЕСЕБІ»; «обследования … условий» под «АКТ ОБСЛЕДОВАНИЯ … УСЛОВИЙ»
+        stems = [t[:5] for t in re.findall(r"\w+", title.lower())]
+        hit = sum(w[:5] in stems for w in words)
+        near = (0 < len(words) <= 7 and hit >= 2 and hit / len(words) > 0.6 and ":" not in line and "|" not in line
+                and not line.strip().endswith("."))
+        same_head = same_head or inside or near
         if want and got and (same_head or got == want or (len(got) > 6 and (got in want or want in got))):
             return "\n".join(lines[:idx] + lines[idx + 1:])
         break
@@ -384,9 +394,15 @@ def _add_kindergarten_cycle_schedule(doc, data: dict):
     H = HEADER[fl]
     topic = value("week_topic")
     group = clean_group(value("group"), lang)
+    age_src = group
+    # Возраст стоит отдельной строкой — в названии группы его не повторяем
+    short = re.sub(r"[\s,(]*\d\s*[-–—]\s*\d\s*(?:жас\w*|лет|года?|years?)?\)?\s*$", "", group, flags=re.I).strip(" ,")
+    if short and short != group:
+        group = clean_group(short, lang)
+    group = group[:1].upper() + group[1:]
     period = period_text(value("period"))
     free = week_holidays(period, lang)  # праздничные дни недели: занятий и режима в них нет
-    age = age_text(data.get("age"), lang) or age_text(group, lang) or "________________"
+    age = age_text(data.get("age"), lang) or age_text(age_src, lang) or "________________"
 
     _para(doc, H["title"].upper(), align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size=13, color=NAVY, space_after=6)
     for label, text in [(H["org"], value("organization")), (H["group"], group), (H["age"], age),

@@ -277,7 +277,11 @@ def polish(plan: dict | None, period: str, lang: str) -> dict | None:
     if not plan:
         return plan
     free = week_holidays(period, lang)
+    names = {row[0]: label(row, lang).split(" (")[0].strip() for row in ROWS}
     for key, cells in plan["days"].items():
+        # «Балаларды қабылдау. …» в каждой ячейке строки «Балаларды қабылдау» — лишний повтор
+        name = names.get(key, "")
+        cells = [re.sub(rf"^{re.escape(name)}\s*[.:—-]\s*", "", c, flags=re.I) or c if name else c for c in cells]
         if form_lang(lang) == "kz":
             for rx, good in KZ_FIXES:
                 cells = [re.sub(rx, good, c) for c in cells]

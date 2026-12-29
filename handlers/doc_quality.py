@@ -46,7 +46,7 @@ KZ_WORDS = [
     (r"\bкормушка\b", "жемсауыт"), (r"\bколлективтік\b", "ұжымдық"), (r"\bаппликациясы\b", "жапсырмасы"),
     (r"\bстихі\b", "өлеңі"), (r"\bстих\b", "өлең"), (r"\bстихотворение\b", "өлең"),
     (r"\bЭксперименталды?ы:", "Тәжірибе:"), (r"\bэксперименталды?ы:", "тәжірибе:"), (r"\bрежимдік сәттер\b", "күн тәртібінің сәттері"),
-    (r"\bзанятие(?:лерде|лерге)\b", "ұйымдастырылған іс-әрекеттерде"), (r"\bҚозғалмалы ойын\b", "Қимылды ойын"), (r"\bқозғалмалы ойын\b", "қимылды ойын"),
+    (r"\bзанятие(?:лерде|лерге)\b", "ұйымдастырылған іс-әрекеттерде"), (r"\bқимылдық ойын", "қимылды ойын"), (r"\bҚимылдық ойын", "Қимылды ойын"), (r"\bҚозғалмалы ойын\b", "Қимылды ойын"), (r"\bқозғалмалы ойын\b", "қимылды ойын"),
 ]
 
 
@@ -103,12 +103,13 @@ def parse_fixes(raw: str) -> list[tuple[str, str]]:
 
 def apply_fixes(text: str, fixes: list[tuple[str, str]]) -> str:
     """Замены только по точному совпадению целых слов. Удалить можно лишь строку целиком."""
+    filled = _filled_headings(text)
     for wrong, right in fixes:
         if right:
             text = re.sub(rf"(?<!\w){re.escape(wrong)}(?!\w)", lambda _m, r=right: r, text)
         elif "|" not in wrong:
             text = "\n".join(l for l in text.split("\n") if l.strip().lstrip("-•▸ ").strip() != wrong.lstrip("-•▸ ").strip())
-    return drop_empty_sections(text)
+    return drop_empty_sections(text, filled - _filled_headings(text))
 
 
 def _is_heading(line: str) -> bool:
@@ -116,15 +117,27 @@ def _is_heading(line: str) -> bool:
     return len(letters) > 3 and "|" not in line and all(c == c.upper() for c in letters)
 
 
-def drop_empty_sections(text: str) -> str:
-    """Если из раздела удалили единственную строку, заголовок не должен остаться пустым."""
+BLANK_LINE = "______________________________________________"
+
+
+def _filled_headings(text: str) -> set[str]:
+    """Заголовки, под которыми есть содержание."""
+    lines = [l.strip() for l in text.split("\n") if l.strip() and not l.strip().startswith("⚠️")]
+    return {a for a, b in zip(lines, lines[1:]) if _is_heading(a) and not _is_heading(b)}
+
+
+def drop_empty_sections(text: str, emptied: set[str] = frozenset()) -> str:
+    """Раздел, из которого убрали выдумку: пропуски — удаляем вместе с заголовком, остальное —
+    оставляем строку, чтобы педагог вписал сам."""
     lines, out = text.split("\n"), []
     for i, line in enumerate(lines):
-        if _is_heading(line.strip()) and out:
-            rest = [l.strip() for l in lines[i + 1:] if l.strip()]
-            if rest and _is_heading(rest[0]) and len(rest[0]) < 60 and re.search(r"КЕЛМЕГЕН|ҚАТЫСПАҒАН|БОЛМАҒАН КҮНДЕР|ПОСЕЩАЕМОСТЬ|ПРОПУСК", line.upper()):
-                continue
+        rest = [l.strip() for l in lines[i + 1:] if l.strip() and not l.strip().startswith("⚠️")]
+        empty = _is_heading(line.strip()) and bool("".join(out).strip()) and (not rest or _is_heading(rest[0]) and len(rest[0]) < 80)
+        if empty and re.search(r"КЕЛМЕГЕН|ҚАТЫСПАҒАН|БОЛМАҒАН КҮНДЕР|ПОСЕЩАЕМОСТЬ|ПРОПУСК", line.upper()):
+            continue
         out.append(line)
+        if empty and line.strip() in emptied:
+            out.append(BLANK_LINE)
     return "\n".join(out)
 
 
@@ -136,8 +149,10 @@ async def find_fixes(client, document: str, facts: str, lang: str, role: str) ->
                   "международные термины и названия, данные пользователем, оставь)" if lang == "kz" else "",
         facts=(facts or "")[:4000], document=(document or "")[:24000])
     try:
-        msg = await client.messages.create(model=PROOF_MODEL, max_tokens=4000, messages=[{"role": "user", "content": prompt}])
+        msg = await client.messages.create(model=PROOF_MODEL, max_tokens=8000, messages=[{"role": "user", "content": prompt}])
         raw = "".join(getattr(b, "text", "") or "" for b in (msg.content or []))
+        if "fixes" not in raw or getattr(msg, "stop_reason", "") == "max_tokens":
+            print(f"PROOF_BAD stop={getattr(msg, 'stop_reason', '')} len={len(raw)}")
         return parse_fixes(raw)
     except Exception as exc:  # вычитка — дополнительная проверка: без неё документ всё равно отдаём
         print(f"Proofread failed: {type(exc).__name__}: {exc}")

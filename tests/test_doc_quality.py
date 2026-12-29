@@ -104,5 +104,49 @@ class ProofTests(unittest.TestCase):
         self.assertFalse(q.has_observations("пустой бланк"))
 
 
+class SecondRoundTests(unittest.TestCase):
+    """Ошибки, найденные при повторном чтении всех 18 документов 29.12.2026."""
+    def test_next_week(self):
+        import handlers.concierge as cc
+        cls = next(v for v in vars(cc).values() if isinstance(v, type) and hasattr(v, "_prepare_answers"))
+        h = cls.__new__(cls)
+        task = lambda s: {"doc_type": "kindergarten_cycle_schedule", "answers": {"group": "Топ"}, "source_text": s}
+        now, nxt = (h._prepare_answers(task(s), {}, "kz")["period"] for s in ("циклограмма керек", "келесі аптаға циклограмма керек"))
+        self.assertEqual((now, nxt), (cc._week_period(), cc._week_period(1)))
+        self.assertNotEqual(now, nxt)
+
+    def test_signatures_inside_text(self):
+        t = texts("Мінездеме берілді.\n\nТәрбиеші: ______\nБалабақша меңгерушісі: ______\nКүні: 29.12.2026 ж.\nМ.О.", "Тәрбиеленуші мінездемесі", "kg_child_characteristic")
+        self.assertEqual(sum(x == "М.О." for x in t), 1)
+        self.assertFalse(any("меңгерушісі" in x for x in t))
+        v = texts("Балабақша меңгерушісіне\nАты-жөні: ____\n\nӨТІНІШ\n\nСұраймын.\nАты-жөні: ____\nКүні: 29.12.2026", "Демалыс өтініші", "kg_vacation_request")
+        self.assertEqual(sum("Күні" in x for x in v), 1)
+        self.assertEqual(sum(x.startswith("Аты-жөні") for x in v), 1)
+
+    def test_repeated_titles(self):
+        a = texts("ТӘРБИЕШІНІҢ АЙЛЫҚ ЕСЕБІ\nКезең: Желтоқсан", "Тәрбиеші есебі", "kg_monthly_report")
+        self.assertEqual(a[:2], ["ТӘРБИЕШІ ЕСЕБІ", "Кезең: Желтоқсан"])
+        b = texts("АКТ ОБСЛЕДОВАНИЯ ЖИЛИЩНО-БЫТОВЫХ УСЛОВИЙ\nАКТ\nобследования жилищно-бытовых условий воспитанника\nДата: 22.12.2026", "Акт обследования жилищно-бытовых условий", "housing_survey_act", "ru")
+        self.assertEqual(b[1], "Дата: 22.12.2026")
+        c = texts("СЦЕНАРИЙ\nТақырып: Наурыз\nСЦЕНАРИЙ\nКіріспе.", "Мереке сценарийі", "kg_matinee_script")
+        self.assertIn("  СЦЕНАРИЙ", c)
+
+    def test_emptied_section_gets_line(self):
+        text = "ЕСЕП\nБАР\nМәтін.\nАТА-АНАЛАРМЕН ЖҰМЫС\nКеңес өтті.\nКЕЛМЕГЕН КҮНДЕР\n3 рет.\nМӘСЕЛЕЛЕР\nСуық болды."
+        out = q.apply_fixes(text, [("Кеңес өтті.", ""), ("3 рет.", ""), ("Суық болды.", "")])
+        self.assertEqual(out, f"ЕСЕП\nБАР\nМәтін.\nАТА-АНАЛАРМЕН ЖҰМЫС\n{q.BLANK_LINE}\nМӘСЕЛЕЛЕР\n{q.BLANK_LINE}")
+
+    def test_cycle_group_and_repeats(self):
+        from handlers import cycle_form as cf
+        from handlers.word_generator import _add_kindergarten_cycle_schedule as add
+        plan = cf.polish({"days": {k: ["Балаларды қабылдау. Әңгіме."] * 5 for k in cf.DAY_KEYS}, "gym": ""}, "04.01.2027–08.01.2027", "kz")
+        self.assertEqual(plan["days"]["reception"][0], "Әңгіме.")
+        d = Document()
+        add(d, {"group": "ортаңғы топ, 3-4 жас", "period": "04.01.2027–08.01.2027", "week_topic": "Қыс", "grid": plan, "lang": "kz"})
+        p = [x.text for x in d.paragraphs]
+        self.assertIn("Топ: Ортаңғы топ", p)
+        self.assertIn("Балалардың жасы: 3–4 жас", p)
+
+
 if __name__ == "__main__":
     unittest.main()

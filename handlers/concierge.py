@@ -96,9 +96,10 @@ def _looks_like_action_request(text: str) -> bool:
 
 
 
-def _week_period() -> str:
+def _week_period(shift: int = 0) -> str:
+    """Пн–Пт текущей недели (shift=1 — следующей)."""
     today = now_local().date()
-    monday = today - timedelta(days=today.weekday())
+    monday = today - timedelta(days=today.weekday()) + timedelta(weeks=shift)
     friday = monday + timedelta(days=4)  # в форме только рабочие дни
     return f"{monday:%d.%m.%Y}–{friday:%d.%m.%Y}"
 
@@ -878,7 +879,9 @@ class ConciergeHandler:
             answers.setdefault("educator_name", user.get("name", ""))
             answers["lang"] = doc_lang
             if not answers.get("period") or answers["period"] == auto:
-                answers["period"] = _week_period()
+                # «келесі аптаға» могло не попасть в поле «неделя» — ищем в словах самого пользователя
+                nxt = re.search(r"келесі\s+апта|следующ\w*\s+недел|next\s+week", task.get("source_text", ""), re.I)
+                answers["period"] = _week_period(1 if nxt else 0)
             if not answers.get("events"):
                 answers["events"] = "нет" if doc_lang == "ru" else ("жоқ" if doc_lang == "kz" else "none")
         elif doc_type in ("development_monitoring", "kg_individual_development_card", "kg_monitoring"):
