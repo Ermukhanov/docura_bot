@@ -22,6 +22,7 @@ class StudentMatchTests(unittest.TestCase):
         self.assertIsNone(q.match_student("Данияр Сериков, ересек топ", DB[:1]))
         self.assertIsNone(q.match_student("Данияр", DB[:1]))
         self.assertIsNone(q.match_student("Данияр Ахметов", DB))
+        self.assertIsNone(q.match_student("Арсен Тестов, старшая группа", [{"id": 9, "name": "Арсенов Тимур"}, {"id": 10, "name": "Арсен Касымов"}]))
         self.assertIsNone(q.match_student("", DB))
 
     def test_right_child(self):
@@ -75,6 +76,7 @@ class ProofTests(unittest.TestCase):
         fixed = q.apply_fixes(text, [("биле р", "билер"), ("Данияр ай ішінде 3 рет келмеді.", ""), ("ойын", "X")])
         self.assertEqual(fixed, "«Торғай» мүсіндеу\nбилер мен ойындар\n| Ойын | билер |")
         self.assertEqual(q.fix_words("лепка", "ru"), "лепка")
+        self.assertEqual(q.fix_words("Воспитатель мерекелік утренниктер туралы айтты", "kz"), "Тәрбиеші мерекелік ертеңгіліктер туралы айтты")
 
     def test_parse_rejects_bad(self):
         raw = '{"fixes": [{"wrong": "аб", "right": "x"}, {"wrong": "нет", "right": "' + "д" * 90 + '"}, {"wrong": "ошыбка", "right": "ошибка"}, {"wrong": 5}]}'
