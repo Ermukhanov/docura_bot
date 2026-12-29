@@ -5,6 +5,7 @@ from telegram.error import BadRequest
 import asyncio
 import logging
 from database import Database
+from pricing import ORG_SEATS
 from handlers.documents import DOC_NAMES, CAT_DOCS_ALL
 import os
 
@@ -257,7 +258,7 @@ class AdminHandler:
         elif data == "admin_org_new":
             context.user_data["step"] = "admin_org_create"
             await query.message.reply_text(
-                "🏢 Напишите название и число мест через запятую.\nПример: Садик Балапан, 25")
+                "🏢 Напишите название и число мест через запятую.\nПример: Садик Балапан, 10")
             return
 
         elif data.startswith("admin_org_off_") or data.startswith("admin_org_on_"):
@@ -371,11 +372,11 @@ class AdminHandler:
         elif step == "admin_org_create":
             name, _, seats = text.rpartition(",")
             if not name.strip():
-                name, seats = text, "25"
+                name, seats = text, str(ORG_SEATS)
             try:
                 seats_n = int(seats.strip())
             except ValueError:
-                seats_n = 25
+                seats_n = ORG_SEATS
             code = await self.db.create_org(name, seats_n)
             bot_name = (await context.bot.get_me()).username
             link = f"https://t.me/{bot_name}?start=org_{code}"

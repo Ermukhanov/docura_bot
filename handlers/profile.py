@@ -33,7 +33,7 @@ def _md_value(value):
 
 KASPI_NUMBER = "+7 771 451 4717"
 
-from pricing import TIER_PRICES  # noqa: E402
+from pricing import ORG_SEATS, TIER_PRICES, base_tier, tier_days  # noqa: E402
 TIER_NAMES  = {"pro": "PRO", "max": "MAX", "b2b": "B2B"}
 
 
@@ -294,15 +294,9 @@ class ProfileHandler:
         elif data == "prof_sub":
             await self._show_subscription(query, user, lang)
 
-        elif data in ("prof_choose_pro", "prof_choose_pro_promo", "prof_choose_max", "prof_choose_b2b"):
-            if data == "prof_choose_pro_promo":
-                tier = "pro_promo"
-            elif data == "prof_choose_max":
-                tier = "max"
-            elif data == "prof_choose_b2b":
-                tier = "b2b"
-            else:
-                tier = "pro"
+        elif data in ("prof_choose_pro", "prof_choose_pro_promo", "prof_choose_pro_year", "prof_choose_max",
+                      "prof_choose_b2b", "prof_choose_b2b_year"):
+            tier = data[len("prof_choose_"):]
 
             if tier == "pro_promo" and user.get("promo_used"):
                 await self._show_subscription(query, user, lang)
@@ -310,7 +304,8 @@ class ProfileHandler:
 
             context.user_data["chosen_tier"] = tier
             context.user_data["step"] = "waiting_payment_receipt"
-            price = TIER_PRICES[tier]
+            price = f"{TIER_PRICES[tier]:,}".replace(",", " ")
+            year = tier_days(tier) > 30
 
             is_kg_user = user.get("role") == "kindergarten"
             tier_title = {
@@ -319,13 +314,13 @@ class ProfileHandler:
                 "max": "Docura MAX",
                 "b2b": ("Docura для детского сада" if is_kg_user else "Docura для школы") if lang == "ru"
                        else ("Балабақшаға арналған Docura" if is_kg_user else "Мектепке арналған Docura"),
-            }.get(tier, "Docura PRO")
+            }.get("pro_promo" if tier == "pro_promo" else base_tier(tier), "Docura PRO")
 
             promo_line_ru = f"\n🔥 Обычная цена {TIER_PRICES['pro']} тг — для вас первый месяц дешевле!\n" if tier == "pro_promo" else ""
             promo_line_kz = f"\n🔥 Әдеттегі бағасы {TIER_PRICES['pro']} ₸, бірінші ай сізге арзанырақ!\n" if tier == "pro_promo" else ""
 
             text = (
-                f"💳 *{tier_title} — {price} тг/мес*\n"
+                f"💳 *{tier_title} — {price} ₸ {'за год' if year else 'за месяц'}*\n"
                 f"{promo_line_ru}\n"
                 f"Переведите *{price} тг* на Kaspi:\n"
                 f"`{KASPI_NUMBER}`\n"
@@ -333,7 +328,7 @@ class ProfileHandler:
                 f"Затем пришлите *скриншот или файл чека* — тариф активируется автоматически ✅\n\n"
                 f"_Бот сам проверит сумму и номер получателя_"
             ) if lang == "ru" else (
-                f"💳 *{tier_title} — айына {price} ₸*\n"
+                f"💳 *{tier_title} — {'жылына' if year else 'айына'} {price} ₸*\n"
                 f"{promo_line_kz}\n"
                 f"*{price} ₸* осы Kaspi нөміріне аударыңыз:\n"
                 f"`{KASPI_NUMBER}`\n\n"
@@ -577,7 +572,7 @@ class ProfileHandler:
                         ("✅ Уроки на завтра по расписанию\n✅ Доклад для завуча из рабочих чатов\n")
                     )
                 if tier == "b2b":
-                    text += "✅ 🏢 Доступ для 25 педагогов школы/садика\n"
+                    text += f"✅ 🏢 Доступ для {ORG_SEATS} педагогов\n"
                 text += "\nЖелаете сменить тариф или продлить? Выберите вариант ниже:"
             else:
                 text = (
@@ -593,7 +588,7 @@ class ProfileHandler:
                         ("✅ Кесте бойынша ертеңгі сабақтар\n✅ Жұмыс чаттарынан оқу ісі меңгерушісіне баяндама\n")
                     )
                 if tier == "b2b":
-                    text += "✅ 🏢 Мектеп/балабақшаның 25 педагогына қолжетімділік\n"
+                    text += f"✅ 🏢 {ORG_SEATS} педагогқа қолжетімділік\n"
                 text += "\nТарифті жаңартқыңыз келе ме? Төменнен таңдаңыз:"
         else:
             fmt = lambda n: f"{n:,}".replace(",", " ")
@@ -605,15 +600,15 @@ class ProfileHandler:
                     f"⭐ *Тарифы Docura*\n\n"
                     f"Бесплатных документов осталось: *{free_left} из {total_free}*\n"
                     f"_Пригласите коллегу и получите +5 документов._\n\n"
-                    f"*PRO* — {fmt(pro_price)} ₸ в месяц\n"
+                    f"*PRO* — {fmt(pro_price)} ₸ в месяц или {fmt(TIER_PRICES['pro_year'])} ₸ в год\n"
                     f"• Без ограничений: {docs_ru}\n"
                     f"• {db_line_ru.replace('✅ ', '')} и голосовые сообщения\n\n"
                     f"*MAX* — {fmt(max_price)} ₸ в месяц\n"
                     f"• Всё, что в PRO\n"
                     f"• {agent_ru.capitalize()}\n"
                     f"• {boss_ru.capitalize()}\n\n"
-                    f"*Для {'детского сада' if is_kg else 'школы'}* — {fmt(b2b_price)} ₸ в месяц\n"
-                    f"• MAX для 25 {'воспитателей' if is_kg else 'учителей'}, оплата по счёту\n\n"
+                    f"*Для {'детского сада' if is_kg else 'школы'}* — {fmt(b2b_price)} ₸ в месяц или {fmt(TIER_PRICES['b2b_year'])} ₸ в год\n"
+                    f"• MAX для {ORG_SEATS} {'воспитателей' if is_kg else 'учителей'}, оплата по счёту\n\n"
                     f"Выберите тариф:"
                 )
             else:
@@ -624,15 +619,15 @@ class ProfileHandler:
                     f"⭐ *Docura тарифтері*\n\n"
                     f"Тегін құжаттар: *{free_left}/{total_free}* қалды\n"
                     f"_Әріптесіңізді шақырып, +5 құжат алыңыз._\n\n"
-                    f"*PRO* — айына {fmt(pro_price)} ₸\n"
+                    f"*PRO* — айына {fmt(pro_price)} ₸ немесе жылына {fmt(TIER_PRICES['pro_year'])} ₸\n"
                     f"• Шектеусіз: {docs_kz}\n"
                     f"• {db_line_kz.replace('✅ ', '')} және дауыстық хабарламалар\n\n"
                     f"*MAX* — айына {fmt(max_price)} ₸\n"
                     f"• PRO-дағының бәрі\n"
                     f"• {agent_kz[0].upper() + agent_kz[1:]}\n"
                     f"• {boss_kz[0].upper() + boss_kz[1:]}\n\n"
-                    f"*{'Балабақша' if is_kg else 'Мектеп'} үшін* — айына {fmt(b2b_price)} ₸\n"
-                    f"• 25 {'тәрбиешіге' if is_kg else 'мұғалімге'} MAX, шот бойынша төлем\n\n"
+                    f"*{'Балабақша' if is_kg else 'Мектеп'} үшін* — айына {fmt(b2b_price)} ₸ немесе жылына {fmt(TIER_PRICES['b2b_year'])} ₸\n"
+                    f"• {ORG_SEATS} {'тәрбиешіге' if is_kg else 'мұғалімге'} MAX, шот бойынша төлем\n\n"
                     f"Тарифті таңдаңыз:"
                 )
 
@@ -644,8 +639,10 @@ class ProfileHandler:
 
         keyboard = [
             [InlineKeyboardButton(pro_btn_title, callback_data="prof_choose_pro_promo" if (promo_available and not is_sub) else "prof_choose_pro")],
+            [InlineKeyboardButton((f"📅 PRO на год — {TIER_PRICES['pro_year']:,} ₸" if lang == "ru" else f"📅 PRO бір жылға — {TIER_PRICES['pro_year']:,} ₸").replace(",", " "), callback_data="prof_choose_pro_year")],
             [InlineKeyboardButton(f"🚀 MAX — {max_price:,} ₸".replace(",", " "), callback_data="prof_choose_max")],
             [InlineKeyboardButton((f"🏢 Для {'детского сада' if is_kg else 'школы'} — {b2b_price:,} ₸" if lang == "ru" else f"🏢 {'Балабақша' if is_kg else 'Мектеп'} үшін — {b2b_price:,} ₸").replace(",", " "), callback_data="prof_choose_b2b")],
+            [InlineKeyboardButton((f"🏢 {'Детский сад' if is_kg else 'Школа'} на год — {TIER_PRICES['b2b_year']:,} ₸" if lang == "ru" else f"🏢 {'Балабақша' if is_kg else 'Мектеп'} бір жылға — {TIER_PRICES['b2b_year']:,} ₸").replace(",", " "), callback_data="prof_choose_b2b_year")],
             [BACK_BTN(lang, "menu_profile")],
             [MENU_BTN(lang)],
         ]
@@ -790,9 +787,9 @@ class ProfileHandler:
 
         amount = result.get("amount", expected_amount)
 
-        clean_tier = "pro" if tier in ("pro", "pro_promo") else tier
+        clean_tier = base_tier(tier)
         await self.db.save_receipt_hash(receipt_hash, user_id, clean_tier, amount)
-        await self.db.activate_subscription(user_id, tier=clean_tier, expires_in_days=30)
+        await self.db.activate_subscription(user_id, tier=clean_tier, expires_in_days=tier_days(tier))
         if tier == "pro_promo":
             await self.db.mark_promo_used(user_id)
 
@@ -801,9 +798,13 @@ class ProfileHandler:
 
         tier_title = TIER_NAMES.get(clean_tier, "PRO")
         kb = [[MENU_BTN(lang)]]
+        colleagues = ""
+        if clean_tier == "b2b":
+            colleagues = (f"\n\nЧтобы подключить коллег (до {ORG_SEATS} человек), напишите нам в поддержку: пришлём ссылку." if lang == "ru"
+                          else f"\n\nӘріптестеріңізді қосу үшін ({ORG_SEATS} адамға дейін) қолдау қызметіне жазыңыз, сілтеме жібереміз.")
         await message.reply_text(
-            f"🎉 *Тариф Docura {tier_title} успешно активирован!*\n\nТеперь у вас расширенный доступ к возможностям платформы. Спасибо за оплату!" if lang == "ru"
-            else f"🎉 *Docura {tier_title} тарифі сәтті белсендірілді!*\n\nЕнді платформаның барлық артықшылықтары қолжетімді. Рахмет!",
+            f"🎉 *Тариф Docura {tier_title} успешно активирован!*\n\nТеперь у вас расширенный доступ к возможностям платформы. Спасибо за оплату!{colleagues}" if lang == "ru"
+            else f"🎉 *Docura {tier_title} тарифі сәтті белсендірілді!*\n\nЕнді платформаның барлық артықшылықтары қолжетімді. Рахмет!{colleagues}",
             reply_markup=InlineKeyboardMarkup(kb),
             parse_mode=ParseMode.MARKDOWN
         )

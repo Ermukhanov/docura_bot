@@ -16,6 +16,7 @@ from security import (
     verify_telegram_init_data,
 )
 from handlers.profile import KASPI_NUMBER, TIER_PRICES
+from pricing import base_tier, tier_days
 
 app = Flask(__name__, template_folder='mini_app/templates')
 app.secret_key = SECRET_KEY
@@ -836,7 +837,7 @@ def api_verify_receipt():
         return jsonify(error='Unauthorized'), 401
 
     tier = request.form.get('tier', 'pro')
-    if tier not in ('pro', 'pro_promo', 'max', 'b2b'):
+    if tier not in TIER_PRICES:
         return jsonify(error='Выбран неизвестный тариф.'), 400
     if request.content_length and request.content_length > MAX_RECEIPT_BYTES + 65536:
         return jsonify(error='Файл слишком большой. Максимальный размер — 10 МБ.'), 413
@@ -879,9 +880,11 @@ def api_verify_receipt():
             return jsonify(error='Пользователь не найден'), 404
 
         promo_available = not bool(user['promo_used'])
-        expected_amount = TIER_PRICES['pro_promo'] if (tier in ('pro', 'pro_promo') and promo_available) else (
-            TIER_PRICES['pro'] if tier == 'pro' else TIER_PRICES['max'] if tier == 'max' else TIER_PRICES['b2b']
-        )
+        # Акция — один раз: без неё «pro_promo» стоит как обычный PRO
+        if tier in ('pro', 'pro_promo'):
+            tier = 'pro_promo' if promo_available else 'pro'
+        expected_amount = TIER_PRICES[tier]
+        days = tier_days(tier)
 
     if not ANTHROPIC_API_KEY:
         return jsonify(error='Сервис проверки временно недоступен (нет API key)'), 500
@@ -928,7 +931,7 @@ def api_verify_receipt():
             reason = res_data.get('reason', 'не удалось подтвердить данные чека')
             return jsonify(error=f"Чек отклонён: {reason}. Убедитесь, что перевели {expected_amount} ₸ на номер {KASPI_NUMBER}."), 400
 
-        clean_tier = "pro" if tier in ("pro", "pro_promo") else tier
+        clean_tier = base_tier(tier)
         with conn() as db:
             inserted = db.execute("INSERT OR IGNORE INTO receipts (hash, tg_id, tier, amount) VALUES (?,?,?,?)", (receipt_hash, tg['id'], clean_tier, expected_amount))
             if inserted.rowcount != 1:
@@ -936,17 +939,17 @@ def api_verify_receipt():
             updated = db.execute("""
                 UPDATE users SET
                     subscribed=1,
-                    sub_expires=datetime('now', '+30 days'),
+                    sub_expires=datetime('now', ?),
                     tier=?,
                     promo_used=CASE WHEN ?=1 THEN 1 ELSE promo_used END
                 WHERE tg_id=?
-            """, (clean_tier, 1 if promo_available and tier in ('pro', 'pro_promo') else 0, tg['id']))
+            """, (f'+{days} days', clean_tier, 1 if tier == 'pro_promo' else 0, tg['id']))
             if updated.rowcount != 1:
                 db.rollback()
                 return jsonify(error='Пользователь не найден'), 404
             db.commit()
 
-        return jsonify(ok=True, tier=clean_tier, message=f'Тариф Docura {clean_tier.upper()} успешно активирован на 30 дней!')
+        return jsonify(ok=True, tier=clean_tier, days=days, message=f'Тариф Docura {clean_tier.upper()} успешно активирован на {days} дней!')
     except Exception:
         app.logger.exception("Payment receipt verification failed")
         return jsonify(error="Не удалось проверить чек. Попробуйте позже."), 500

@@ -310,6 +310,7 @@ async def check_subscription_expirations(app: Application, db: Database):
     подписки с явным сроком.
     """
     from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+    from pricing import TIER_PRICES
 
     while True:
         try:
@@ -321,7 +322,7 @@ async def check_subscription_expirations(app: Application, db: Database):
 
                     await db.deactivate_subscription(tg_id)
 
-                    price = 4990  # полная цена — акция первого месяца одноразовая
+                    price = TIER_PRICES["pro"]  # полная цена — акция первого месяца одноразовая
                     text = (
                         f"⏳ Срок подписки Docura PRO истёк.\n\n"
                         f"Чтобы продолжить безлимитную генерацию документов, оформите "

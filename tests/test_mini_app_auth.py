@@ -436,3 +436,28 @@ def test_guest_sees_landing_and_app_route_serves_cabinet():
     assert cabinet.status_code == 200 and 'tab-profile' in cabinet.get_data(as_text=True)
     with_token = client.get('/?tg_id=1&token=x')
     assert 'tab-profile' in with_token.get_data(as_text=True)
+
+
+def test_yearly_receipt_activates_for_a_year_and_keeps_the_promo(monkeypatch, tmp_path):
+    monkeypatch.setattr(mini_app, "telegram_user", lambda: {"id": 123456})
+    monkeypatch.setattr(mini_app, "ANTHROPIC_API_KEY", "test-key")
+    for tier, amount, base, promo in (("pro_year", 29900, "pro", 0), ("b2b_year", 149000, "b2b", 0), ("pro", 2490, "pro", 1)):
+        monkeypatch.setattr(mini_app, "DB_PATH", str(tmp_path / f"{tier}.db"))
+        monkeypatch.setattr(mini_app, "_schema_initialized", False)
+        with mini_app.conn() as db:
+            db.execute("INSERT INTO users (tg_id, role) VALUES (?, 'kindergarten')", (123456,))
+            db.commit()
+
+        class FakeClient:
+            def __init__(self, api_key):
+                self.messages = SimpleNamespace(create=lambda **kw: SimpleNamespace(
+                    content=[SimpleNamespace(text=json.dumps({"valid": True, "amount": amount}))]))
+
+        monkeypatch.setattr(mini_app.anthropic, "Anthropic", FakeClient)
+        response = mini_app.app.test_client().post("/api/payment/verify-receipt", data={
+            "tier": tier, "receipt": (io.BytesIO(b"%PDF-1.4\n" + tier.encode()), "receipt.pdf")})
+        assert response.status_code == 200, response.get_json()
+        with mini_app.conn() as db:
+            row = db.execute("SELECT tier, promo_used, julianday(sub_expires)-julianday('now') AS d FROM users WHERE tg_id=123456").fetchone()
+        assert (row["tier"], row["promo_used"] or 0) == (base, promo)
+        assert round(row["d"]) == (365 if tier.endswith("_year") else 30)

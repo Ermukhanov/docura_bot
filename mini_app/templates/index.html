@@ -1743,6 +1743,7 @@
           <li><span>✓</span> Скачивание готовых Word (.docx) бланков</li>
         </ul>
         <button onclick="selectTier('pro')" class="form-btn-submit" id="btnTierPro">Оформить PRO</button>
+        <button onclick="selectTier('pro_year')" class="form-btn-submit" style="margin-top:8px; background:#0F766E" id="btnTierProYear">PRO на год: 29 900 ₸</button>
       </div>
 
       <!-- MAX -->
@@ -1767,17 +1768,18 @@
         <div class="tier-ribbon" style="background: linear-gradient(135deg, #10B981, #059669);">B2B MAX</div>
         <div class="tier-header">
           <div class="tier-name" id="tierB2bTitle">B2B Организация</div>
-          <div class="tier-price">39 900 ₸</div>
+          <div class="tier-price" style="white-space:nowrap">14 900 ₸</div>
           <div class="tier-period" id="tierB2bPeriod">/ месяц</div>
         </div>
-        <div style="font-size:12px; color:var(--text-muted)" id="tierB2bDesc">Тариф MAX для всей школы или садика (до 25 педагогов)</div>
+        <div style="font-size:12px; color:var(--text-muted)" id="tierB2bDesc">Тариф MAX для всей школы или садика (до 10 педагогов)</div>
         <ul class="tier-features" id="tierB2bFeatures">
-          <li><span>✓</span> <b>Всё из тарифа MAX для 25 учителей / воспитателей</b></li>
+          <li><span>✓</span> <b>Всё из тарифа MAX для 10 учителей / воспитателей</b></li>
           <li><span>✓</span> 🤖 <b>ИИ-мониторинг расписания и Доклад завучу</b></li>
           <li><span>✓</span> Корпоративные шаблоны школы и акты бухгалтерии</li>
           <li><span>✓</span> Приоритетная поддержка 24/7</li>
         </ul>
-        <button onclick="selectTier('b2b')" class="form-btn-submit" style="background:linear-gradient(135deg, #10B981, #059669)" id="btnTierB2b">Подключить организацию</button>
+        <button onclick="selectTier('b2b')" class="form-btn-submit" style="background:linear-gradient(135deg, #10B981, #059669)" id="btnTierB2b">Подключить на месяц</button>
+        <button onclick="selectTier('b2b_year')" class="form-btn-submit" style="margin-top:8px; background:#065F46" id="btnTierB2bYear">На год: 149 000 ₸</button>
       </div>
 
       <!-- Kaspi Direct Payment & Instant Receipt Verification -->
@@ -2109,8 +2111,10 @@
         <select id="receiptTierSelect" class="form-select">
           <option value="pro_promo" id="optRecPromo">PRO — 2 490 ₸ (Скидка на 1-й месяц)</option>
           <option value="pro" id="optRecPro">PRO — 4 990 ₸ / месяц</option>
+          <option value="pro_year" id="optRecProYear">PRO — 29 900 ₸ / год</option>
           <option value="max" id="optRecMax">MAX — 7 490 ₸ / месяц</option>
-          <option value="b2b" id="optRecB2b">B2B — 39 900 ₸ / месяц</option>
+          <option value="b2b" id="optRecB2b">B2B — 14 900 ₸ / месяц</option>
+          <option value="b2b_year" id="optRecB2bYear">B2B — 149 000 ₸ / год</option>
         </select>
       </div>
       <div class="form-group">
@@ -2208,7 +2212,7 @@ const STATE = {
   user: null,
   is_kg: false,
   promo_available: false,
-  prices: { pro: 4990, pro_promo: 2490, max: 7490, b2b: 39900 },
+  prices: { pro: 4990, pro_promo: 2490, pro_year: 29900, max: 7490, b2b: 14900, b2b_year: 149000 },
   kaspi_number: '+7 771 451 4717',
   documents: [],
   students: [],
@@ -2380,14 +2384,16 @@ const I18N = {
     btnTierMax: "Оформить MAX",
     tierB2bTitle: "B2B MAX Организация",
     tierB2bPeriod: "/ месяц",
-    tierB2bDesc: "Тариф MAX для всей школы или детского сада (до 25 педагогов)",
+    tierB2bDesc: "Тариф MAX для всей школы или детского сада (до 10 педагогов)",
     tierB2bFeatures: [
-      "<b>Всё из тарифа MAX для 25 учителей / воспитателей</b>",
+      "<b>Всё из тарифа MAX для 10 учителей / воспитателей</b>",
       "🤖 <b>ИИ-мониторинг расписания и Доклад завучу</b>",
       "Корпоративные шаблоны школы и акты бухгалтерии",
       "Приоритетная поддержка 24/7"
     ],
-    btnTierB2b: "Подключить организацию",
+    btnTierB2b: "Подключить на месяц",
+    btnTierProYear: "PRO на год: 29 900 ₸",
+    btnTierB2bYear: "На год: 149 000 ₸",
     kaspiCardTitle: "💳 Быстрая оплата и активация на сайте",
     kaspiCardDesc: "1. Переведите сумму на Kaspi Gold: <b style='color:#0F172A; font-size:15px;'>+7 771 451 4717</b> (Мернар Е.)<br>2. Загрузите сюда фото или PDF чека — ИИ проверит его и <b>мгновенно активирует тариф</b> прямо на сайте!",
     btnKaspiPay: "🔴 Оплатить через Kaspi",
@@ -2479,7 +2485,9 @@ const I18N = {
     optRecPromo: "PRO — 2 490 ₸ (Скидка на 1-й месяц)",
     optRecPro: "PRO — 4 990 ₸ / месяц",
     optRecMax: "MAX — 7 490 ₸ / месяц",
-    optRecB2b: "B2B — 39 900 ₸ / месяц",
+    optRecB2b: "B2B — 14 900 ₸ / месяц",
+    optRecProYear: "PRO — 29 900 ₸ / год",
+    optRecB2bYear: "B2B — 149 000 ₸ / год",
     lblReceiptFile: "Прикрепите чек оплаты Kaspi (скриншот или PDF):",
     hintVerifyReceipt: "✓ Реквизиты Kaspi Gold: <b>+7 771 451 4717</b> (Мернар Е.)<br>✓ ИИ проверит номер, сумму и дату чека и мгновенно активирует тариф.",
     btnSubmitVerifyReceipt: "Проверить чек и активировать",
@@ -2675,14 +2683,16 @@ const I18N = {
     btnTierMax: "MAX ресімдеу",
     tierB2bTitle: "B2B MAX Мекеме",
     tierB2bPeriod: "/ айына",
-    tierB2bDesc: "Бүкіл мектеп немесе балабақшаға арналған MAX тарифі (25 педагогке дейін)",
+    tierB2bDesc: "Бүкіл мектеп немесе балабақшаға арналған MAX тарифі (10 педагогқа дейін)",
     tierB2bFeatures: [
-      "<b>25 мұғалім / тәрбиешіге арналған толық MAX мүмкіндіктері</b>",
+      "<b>10 мұғалім / тәрбиешіге арналған толық MAX мүмкіндіктері</b>",
       "🤖 <b>ИИ-мониторинг және оқу ісі меңгерушісіне жиынтық есеп</b>",
       "Мектептің корпоративтік үлгілері және бухгалтерлік актілер",
       "24/7 басымдықты қолдау"
     ],
-    btnTierB2b: "Мекемені қосу",
+    btnTierB2b: "Бір айға қосу",
+    btnTierProYear: "PRO бір жылға: 29 900 ₸",
+    btnTierB2bYear: "Бір жылға: 149 000 ₸",
     kaspiCardTitle: "💳 Сайтта жылдам төлем және белсендіру",
     kaspiCardDesc: "1. Соманы Kaspi Gold-қа аударыңыз: <b style='color:#0F172A; font-size:15px;'>+7 771 451 4717</b> (Мернар Е.)<br>2. Чектің фотосын немесе PDF түрін жүктеңіз — ИИ тексеріп, сайтта <b>тарифті лезде белсендіреді</b>!",
     btnKaspiPay: "🔴 Kaspi арқылы төлеу",
@@ -2774,7 +2784,9 @@ const I18N = {
     optRecPromo: "PRO — 2 490 ₸ (1-ші айға жеңілдік)",
     optRecPro: "PRO — 4 990 ₸ / айына",
     optRecMax: "MAX — 7 490 ₸ / айына",
-    optRecB2b: "B2B — 39 900 ₸ / айына",
+    optRecB2b: "B2B — 14 900 ₸ / айына",
+    optRecProYear: "PRO — 29 900 ₸ / жылына",
+    optRecB2bYear: "B2B — 149 000 ₸ / жылына",
     lblReceiptFile: "Kaspi төлем чегін тіркеңіз (скриншот немесе PDF):",
     hintVerifyReceipt: "✓ Kaspi Gold деректемелері: <b>+7 771 451 4717</b> (Мернар Е.)<br>✓ ИИ чектің нөмірін, сомасын және күнін тексеріп, тарифті лезде белсендіреді.",
     btnSubmitVerifyReceipt: "Чекті тексеру және белсендіру",
@@ -2970,14 +2982,16 @@ const I18N = {
     btnTierMax: "Get MAX",
     tierB2bTitle: "B2B MAX Organization",
     tierB2bPeriod: "/ month",
-    tierB2bDesc: "MAX tier for the entire school or kindergarten (up to 25 educators)",
+    tierB2bDesc: "MAX tier for the entire school or kindergarten (up to 10 educators)",
     tierB2bFeatures: [
-      "<b>Full MAX features for 25 teachers / educators</b>",
+      "<b>Full MAX features for 10 teachers / educators</b>",
       "🤖 <b>AI schedule autopilot & admin reports</b>",
       "Corporate templates & accounting invoices",
       "Priority 24/7 support"
     ],
-    btnTierB2b: "Connect Organization",
+    btnTierB2b: "Connect monthly",
+    btnTierProYear: "PRO for a year: 29,900 ₸",
+    btnTierB2bYear: "For a year: 149,000 ₸",
     kaspiCardTitle: "💳 Quick Payment & Instant Activation",
     kaspiCardDesc: "1. Transfer the amount to Kaspi Gold: <b style='color:#0F172A; font-size:15px;'>+7 771 451 4717</b> (Mernar E.)<br>2. Upload payment receipt photo or PDF — AI will verify it and <b>instantly activate your plan</b>!",
     btnKaspiPay: "🔴 Pay via Kaspi",
@@ -3069,7 +3083,9 @@ const I18N = {
     optRecPromo: "PRO — 2,490 ₸ (1st month discount)",
     optRecPro: "PRO — 4,990 ₸ / month",
     optRecMax: "MAX — 7,490 ₸ / month",
-    optRecB2b: "B2B — 39,900 ₸ / month",
+    optRecB2b: "B2B — 14,900 ₸ / month",
+    optRecProYear: "PRO — 29,900 ₸ / year",
+    optRecB2bYear: "B2B — 149,000 ₸ / year",
     lblReceiptFile: "Attach Kaspi payment receipt (screenshot or PDF):",
     hintVerifyReceipt: "✓ Kaspi Gold: <b>+7 771 451 4717</b> (Mernar E.)<br>✓ AI verifies receipt number, amount, and date to instantly activate your plan.",
     btnSubmitVerifyReceipt: "Verify Receipt & Activate",
@@ -3550,6 +3566,10 @@ function changeLang(lang) {
   if (optRMax) optRMax.textContent = i18.optRecMax;
   const optRB2b = document.getElementById('optRecB2b');
   if (optRB2b) optRB2b.textContent = i18.optRecB2b;
+  for (const id of ['optRecProYear', 'optRecB2bYear', 'btnTierProYear', 'btnTierB2bYear']) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = i18[id];
+  }
   const lblRecFile = document.getElementById('lblReceiptFile');
   if (lblRecFile) lblRecFile.textContent = i18.lblReceiptFile;
   const hintRec = document.getElementById('hintVerifyReceipt');
@@ -4252,24 +4272,24 @@ async function submitVerifyReceipt(e) {
       STATE.promo_available = false;
       closeModal('modalVerifyReceipt');
       renderUI();
-      const successToast = STATE.lang === 'kz' ? '🎉 Чек расталды! Жазылым 30 күнге белсендірілді!' : STATE.lang === 'en' ? '🎉 Receipt confirmed! Subscription activated for 30 days!' : '🎉 Чек подтверждён! Подписка активирована на 30 дней!';
+      const successToast = STATE.lang === 'kz' ? '🎉 Чек расталды! Жазылым ' + (data.days || 30) + ' күнге белсендірілді!' : STATE.lang === 'en' ? '🎉 Receipt confirmed! Subscription activated for ' + (data.days || 30) + ' days!' : '🎉 Чек подтверждён! Подписка активирована на ' + (data.days || 30) + ' дней!';
       showToast(successToast);
       const successAlert = STATE.lang === 'kz'
         ? `🎉 Жазылым сәтті белсендірілді!
 
 Тариф: ${(data.tier || 'pro').toUpperCase()}
-Мерзімі: 30 күн
+Мерзімі: ${data.days || 30} күн
 Барлық мүмкіндіктер ашылды.`
         : STATE.lang === 'en'
         ? `🎉 Subscription successfully activated!
 
 Plan: ${(data.tier || 'pro').toUpperCase()}
-Duration: 30 days
+Duration: ${data.days || 30} days
 Full access unlocked.`
         : `🎉 Подписка успешно активирована!
 
 Тариф: ${(data.tier || 'pro').toUpperCase()}
-Срок: 30 дней
+Срок: ${data.days || 30} дней
 Вам открыт полный доступ к генерациям и базе.`;
       alert(successAlert);
     } else {
@@ -4286,17 +4306,9 @@ Full access unlocked.`
 }
 
 function selectTier(tierName) {
-  if (tierName === 'pro') {
-    const amount = STATE.promo_available ? 2490 : 4990;
-    openKaspiPay(amount);
-    openVerifyReceiptModal(STATE.promo_available ? 'pro_promo' : 'pro');
-  } else if (tierName === 'max') {
-    openKaspiPay(7490);
-    openVerifyReceiptModal('max');
-  } else {
-    openKaspiPay(39900);
-    openVerifyReceiptModal('b2b');
-  }
+  const tier = tierName === 'pro' && STATE.promo_available ? 'pro_promo' : tierName;
+  openKaspiPay(STATE.prices[tier]);
+  openVerifyReceiptModal(tier);
 }
 
 // ── BACKEND CRUD CALLS ──
