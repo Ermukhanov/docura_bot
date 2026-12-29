@@ -551,7 +551,7 @@ class ProfileHandler:
 
         total_free = free_limit_for(user)
         free_left = max(0, total_free - user.get("free_used", 0))
-        promo_available = not user.get("promo_used")
+        promo_available = not user.get("promo_used") and not is_sub  # иначе цена на кнопке не совпадает со счётом
         pro_price = TIER_PRICES["pro_promo"] if promo_available else TIER_PRICES["pro"]
         max_price = TIER_PRICES["max"]
         b2b_price = TIER_PRICES["b2b"]

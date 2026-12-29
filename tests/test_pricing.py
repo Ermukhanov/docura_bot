@@ -11,9 +11,9 @@ class PricingTests(unittest.TestCase):
         self.assertEqual({t: base_tier(t) for t in TIER_PRICES}, {"pro": "pro", "pro_promo": "pro", "pro_year": "pro", "max": "max", "b2b": "b2b", "b2b_year": "b2b"})
         self.assertLessEqual(ORG_SEATS, 10)
 
-    def _choose(self, data, lang):
+    def _choose(self, data, lang, subscribed=0):
         h = ProfileHandler.__new__(ProfileHandler)
-        h.db = NS(get_user=AsyncMock(return_value={"lang": lang, "role": "kindergarten", "tier": "free", "subscribed": 0, "free_used": 0}))
+        h.db = NS(get_user=AsyncMock(return_value={"lang": lang, "role": "kindergarten", "tier": "max" if subscribed else "free", "subscribed": subscribed, "free_used": 0}))
         q = NS(data=data, answer=AsyncMock(), edit_message_text=AsyncMock(), message=NS())
         ctx = NS(user_data={}, bot=NS())
         asyncio.run(h.callback(NS(callback_query=q, effective_user=NS(id=1)), ctx))
@@ -31,6 +31,12 @@ class PricingTests(unittest.TestCase):
                 text = call.args[0]
                 self.assertIn(f"{TIER_PRICES[tier]:,}".replace(",", " "), text)
                 self.assertEqual(tier.endswith("_year"), ("за год" in text) or ("жылына" in text))
+
+    def test_subscriber_sees_the_price_he_will_be_charged(self):
+        call, _ = self._choose("prof_sub", "ru", subscribed=1)
+        button = call.kwargs["reply_markup"].inline_keyboard[0][0]
+        self.assertEqual(button.callback_data, "prof_choose_pro")
+        self.assertIn(str(TIER_PRICES["pro"]), button.text)
 
 
 if __name__ == "__main__":
