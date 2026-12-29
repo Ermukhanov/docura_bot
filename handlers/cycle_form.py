@@ -281,6 +281,8 @@ def polish(plan: dict | None, period: str, lang: str) -> dict | None:
         if form_lang(lang) == "kz":
             for rx, good in KZ_FIXES:
                 cells = [re.sub(rx, good, c) for c in cells]
+            from handlers.doc_quality import fix_words
+            cells = [fix_words(c, "kz") for c in cells]
         plan["days"][key] = [free.get(i, c) for i, c in enumerate(cells)]
     return plan
 
@@ -295,11 +297,14 @@ def build_prompt(answers: dict, group: str, lang: str) -> str:
     language = {"kz": "казахском", "en": "английском"}.get(lang, "русском")
     day_rows = "\n".join(f'  "{r[0]}": {label(r, lang)}' for r in ROWS if r[1] == "day")
     od_word = {"kz": "ҰІӘ", "en": "OA"}.get(lang, "ОД")
+    from handlers.doc_quality import explain_auto
+    source = answers.get("source_text", "")
     return (
         f"Составь циклограмму воспитательно-образовательного процесса детского сада на неделю "
         f"по форме приказа МП РК №130. Пиши ТОЛЬКО на {language} языке.\n"
         f"Тема недели: {answers.get('week_topic', '')}\nГруппа/возраст: {group}\n"
-        f"Период: {answers.get('period', '')}\nМероприятия недели (если есть): {answers.get('events', '')}\n\n"
+        f"Период: {answers.get('period', '')}\nМероприятия недели (если есть): {explain_auto(answers.get('events', ''))}\n"
+        + (f"Сообщение воспитателя (учти пожелания): {source}\n" if source else "") + "\n"
         f"Заполни строки, у которых каждый день своё содержание (ключ: название строки):\n{day_rows}\n\n"
         "Требования:\n"
         f"- «{od_word} по расписанию»: 2 вида деятельности в день (названия бери отсюда: " + OD_KINDS.get(lang, "развитие речи, основы математики, "
@@ -311,6 +316,7 @@ def build_prompt(answers: dict, group: str, lang: str) -> str:
         "- Дни не повторяют друг друга; реальные игры, стихи, песни; подходит возрасту группы.\n"
         "- Каждая ячейка: 1–3 коротких предложения, до 230 символов.\n"
         "- Мероприятия недели учитывай только если они указаны выше.\n"
+        "- Не повторяй в ячейке название строки. Занятия и прогулки безопасны для возраста детей.\n"
         "- Воспитатель мог ошибиться при вводе: исправь опечатки в теме, не копируй их.\n"
         + ("- Казахский язык чистый и грамотный: без русских слов (не «лепка», «стих», «карточка»), короткие естественные фразы.\n" if lang == "kz" else "") +
         f'Также дай название комплекса утренней гимнастики на неделю в поле "gym".\n'

@@ -504,7 +504,7 @@ DOC_NAMES = {
         "gratitude_letter": "Алғыс хат",
         "parent_letter": "Ата-аналарға хат",
         "vacation_request": "Демалыс өтініші",
-        "explanation": "Түсіндірме хат",
+        "explanation": "Түсініктеме хат",
         "announcement": "Хабарландыру",
         # балабақша
         "kg_thematic_plan": "Тақырыптық жоспар",
@@ -520,7 +520,7 @@ DOC_NAMES = {
         "kg_parent_letter": "Ата-аналарға хат",
         "kg_absence_cert": "Баланың болмағаны туралы анықтама",
         "kg_vacation_request": "Демалыс өтініші",
-        "kg_explanation": "Түсіндірме хат",
+        "kg_explanation": "Түсініктеме хат",
         "kg_announcement": "Ата-аналарға хабарландыру",
         # ортақ
         "parent_work_plan": "Ата-аналармен жұмыс жоспары",
@@ -1736,6 +1736,11 @@ class DocumentHandler:
             ]
         )
         rows = answers.get("rows", [])
+        from handlers import doc_quality
+        if not rows and (answers.get("child_name") or answers.get("student_name")) and doc_quality.has_observations(answers.get("observations")):
+            import anthropic
+            async with typing_action(context.bot, message.chat_id):
+                rows = await doc_quality.observation_rows(anthropic.AsyncAnthropic(api_key=self.api_key), answers, lang, now_local().month)
 
         # Автоматически подтягиваем воспитанников из базы, если список не задан вручную
         children_records = []
@@ -1854,6 +1859,7 @@ class DocumentHandler:
                 director_name=user.get("director") or "",
                 cycle_data=data if doc_type == KINDERGARTEN_CYCLE_SCHEDULE else None,
                 monitoring_data=data if doc_type == "kg_individual_development_card" else None,
+                perspective_data=data if data.get("plan") else None,
                 registry_doc_type=doc_type, lang=last.get("doc_lang", lang),
             )
             with open(filename, "rb") as f:
@@ -1982,7 +1988,11 @@ class DocumentHandler:
         # и выглядит как ошибка. После документа бот сам предлагает заполнить поля.
         await message.reply_text(gen_text, parse_mode=ParseMode.MARKDOWN)
 
-        answers_text  = "\n".join(f"- {k}: {v}" for k, v in answers.items() if v not in (None, "", "None"))
+        from handlers import doc_quality
+        answers_text  = "\n".join(f"- {k}: {doc_quality.explain_auto(v)}" for k, v in answers.items()
+                                  if v not in (None, "", "None") and k != "source_text")
+        if answers.get("source_text"):
+            answers_text += f"\nСООБЩЕНИЕ ПОЛЬЗОВАТЕЛЯ (учти все детали из него):\n{answers['source_text']}"
 
         # Профиль пользователя — подставляем автоматически
         profile_ctx = _build_profile_context(user, doc_lang)
@@ -2151,6 +2161,20 @@ class DocumentHandler:
                     f"Не выдумывай ФИО, даты, названия организаций и цифры, которых нет в данных выше — "
                     f"такие поля оставь пустыми.\n\n{result}"
                 )
+
+        # Вычитка: отдельная проверка языка и выдуманных фактов. Правим точечно,
+        # не переписывая документ заново.
+        result = doc_quality.fix_words(result, doc_lang)
+        async with typing_action(context.bot, user_id):
+            fixes = await doc_quality.find_fixes(client, result, f"{profile_ctx}\n{answers_text}", doc_lang, (user or {}).get("role") or "")
+        print(f"PROOF {doc_type} {doc_lang} fixes={len(fixes)}")
+        result = doc_quality.apply_fixes(result, fixes)
+        safe = [(w, g) for w, g in fixes if g]
+        if cycle_grid:
+            cycle_grid["days"] = {k: [doc_quality.apply_fixes(c, safe) for c in v] for k, v in cycle_grid["days"].items()}
+            cycle_grid["gym"] = doc_quality.apply_fixes(cycle_grid.get("gym") or "", safe)
+        if perspective:
+            perspective["tasks"] = {k: doc_quality.apply_fixes(doc_quality.fix_words(v, doc_lang), safe) for k, v in perspective["tasks"].items()}
 
         result = ensure_ai_disclaimer(result, doc_lang)
 

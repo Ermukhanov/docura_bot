@@ -102,13 +102,16 @@ def build_prompt(answers: dict, lang: str) -> tuple[str, list[tuple[str, str]]]:
     ods = od_for_age(age, lang)
     language = {"kz": "казахском", "en": "английском"}.get(fl, "русском")
     od_lines = "\n".join(f'  "{k}": {name}' for k, name in ods)
-    events = answers.get("events", "")
+    from handlers.doc_quality import explain_auto
+    events = explain_auto(answers.get("events", ""))
+    source = answers.get("source_text", "")
     prompt = (
         "Составь перспективный план организованной деятельности детского сада на один месяц "
         f"по форме приказа МП РК №130 и Типовой учебной программе ДВО. Пиши ТОЛЬКО на {language} языке.\n"
         f"Группа: {answers.get('age_group', '')} (возраст детей {age}-{age + 1} лет)\n"
         f"Месяц: {answers.get('month', '')}\n"
-        f"Мероприятия / темы месяца: {events}\n\n"
+        f"Мероприятия / темы месяца: {events}\n"
+        + (f"Сообщение воспитателя (учти тему и пожелания): {source}\n" if source else "") + "\n"
         f"Для каждого вида организованной деятельности напиши задачи на этот месяц:\n{od_lines}\n\n"
         "Требования:\n"
         "- 2–4 задачи на вид деятельности, каждая начинается с глагола (формировать, развивать, учить, закреплять, воспитывать…).\n"

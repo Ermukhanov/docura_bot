@@ -303,7 +303,7 @@ TEXTS = {
         },
         "docs_personal": {
             "vacation_request": "🏖 Демалыс өтініші",
-            "explanation":      "📝 Түсіндірме хат",
+            "explanation":      "📝 Түсініктеме хат",
             "announcement":     "📢 Хабарландыру",
         },
 

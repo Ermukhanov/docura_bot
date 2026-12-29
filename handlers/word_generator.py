@@ -112,7 +112,21 @@ def _para(doc, text="", align=WD_ALIGN_PARAGRAPH.LEFT,
     return p
 
 
-def _add_signature_block(doc, teacher_name: str, director_name: str, lang: str = "ru"):
+def _add_application(doc, content: str, title: str):
+    """Заявление и объяснительная: кому/от кого — справа вверху, заголовок по центру, текст."""
+    from handlers.doc_quality import split_application
+    from handlers.rag_base import is_ai_disclaimer
+    top, head, body = split_application(content, title)
+    for line in top:
+        p = _para(doc, line, space_after=0)
+        p.paragraph_format.left_indent = Cm(8.5)
+    _para(doc, head, align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size=14, space_before=24, space_after=12)
+    for line in body:
+        if not is_ai_disclaimer(line):
+            _para(doc, line, align=WD_ALIGN_PARAGRAPH.JUSTIFY, first_indent=1.25, space_after=3)
+
+
+def _add_signature_block(doc, teacher_name: str, director_name: str, lang: str = "ru", doc_type: str = ""):
     """Добавляет обязательный блок подписей в конец каждого Word-документа —
     на языке ВЫБРАННОГО документа, а не жёстко на русском. Раньше этот блок
     был захардкожен по-русски и generate_word() даже не принимала параметр
@@ -122,19 +136,34 @@ def _add_signature_block(doc, teacher_name: str, director_name: str, lang: str =
         "kz": {"staff": "Педагог", "head": "Басшы", "date": "Күні", "seal": "М.О."},
         "en": {"staff": "Staff member", "head": "Head", "date": "Date", "seal": "Seal"},
     }.get(lang, {"staff": "Педагог", "head": "Руководитель", "date": "Дата", "seal": "М.П."})
-    doc.add_paragraph().paragraph_format.space_before = Pt(12)
-    _add_hrule(doc, "A0AEC0", "6")
+    from handlers.doc_quality import APPLICATIONS, STAFF_ONLY, OWN_SIGNATURES, WITH_SEAL
+    from handlers.rag_base import AI_DISCLAIMER
     teacher_name = _clean(teacher_name)
     director_name = _clean(director_name)
+    note = AI_DISCLAIMER.get(lang, AI_DISCLAIMER["ru"])
+    doc.add_paragraph().paragraph_format.space_before = Pt(12)
+    if doc_type in APPLICATIONS:
+        sign = {"kz": "Қолы", "en": "Signature"}.get(lang, "Подпись")
+        _para(doc, f"{labels['date']}: ____________________        {sign}: ____________________" + (f"  {teacher_name}" if teacher_name else ""), space_before=12)
+        return  # личное заявление: ни руководителя, ни печати, ни отметки о проверке
+    if doc_type in OWN_SIGNATURES:  # подписи комиссии/председателя — в самом тексте
+        _para(doc, note, italic=True, size=9, space_before=8)
+        return
+    _add_hrule(doc, "A0AEC0", "6")
+    if doc_type in STAFF_ONLY:
+        _para(doc, f"{labels['staff']}: {teacher_name or '____________________'}" + ("  ____________" if teacher_name else ""), space_before=6)
+        _para(doc, f"{labels['date']}: ____________________")
+        _para(doc, note, italic=True, size=9, space_before=8)
+        return
     _para(doc, f"{labels['staff']}: {teacher_name or '____________________'}" + ("  ____________" if teacher_name else ""), space_before=6)
     _para(doc, f"{labels['head']}: {director_name or '____________________'}" + ("  ____________" if director_name else ""))
     _para(doc, f"{labels['date']}: ____________________")
-    _para(doc, labels["seal"])
-    from handlers.rag_base import AI_DISCLAIMER
-    _para(doc, AI_DISCLAIMER.get(lang, AI_DISCLAIMER["ru"]), italic=True, size=9, space_before=8)
+    if not doc_type or doc_type in WITH_SEAL:
+        _para(doc, labels["seal"])
+    _para(doc, note, italic=True, size=9, space_before=8)
 
 
-def _strip_none_values(content: str) -> str:
+def _strip_none_values(content: str, keep_signatures: bool = False) -> str:
     """Страховка: «Класс: None» / «ФИО: null» от модели превращаем в поле для заполнения от руки."""
     import re as _re
     content = content or ""
@@ -147,6 +176,11 @@ def _strip_none_values(content: str) -> str:
     sig = _re.compile(r"^\s*(учитель|классный руководитель|кл\.\s*рук\w*|директор|педагог|воспитатель|руководитель|заведующ\w*|"
                       r"подпись|дата|м\.\s*п\.?|мұғалім|сынып жетекшісі|басшы|меңгеруші|тәрбиеші|күні|қолы|м\.\s*о\.?|"
                       r"teacher|director|head|signature|date|seal)\b[^\n]*$", _re.I)
+    # Отметка об ИИ стоит последней строкой: из-за неё подписи над ней не распознавались
+    from handlers.rag_base import is_ai_disclaimer
+    content = "\n".join(l for l in content.split("\n") if not is_ai_disclaimer(l))
+    if keep_signatures:
+        return content
     lines = content.rstrip().split("\n")
     cut = len(lines)
     for k in range(len(lines) - 1, max(-1, len(lines) - 9), -1):
@@ -157,7 +191,7 @@ def _strip_none_values(content: str) -> str:
             cut = k
             continue
         break
-    if cut < len(lines) and any("_" in l for l in lines[cut:]):
+    if cut < len(lines) and any("_" in l or re.search(r":\s*/?\s*/?\s*$", l) for l in lines[cut:]):
         content = "\n".join(lines[:cut]).rstrip()
     return content
 
@@ -230,7 +264,9 @@ def generate_word(content: str, title: str, teacher_name: str = "", director_nam
 
     # Бренд Docura сохраняется только в метаданных файла.
 
-    if not is_dev_card and not cycle_data and not perspective_data:  # у официальных форм свой заголовок
+    from handlers.doc_quality import APPLICATIONS, OWN_SIGNATURES
+    is_application = registry_doc_type in APPLICATIONS
+    if not is_dev_card and not cycle_data and not perspective_data and not is_application:  # у официальных форм свой заголовок
         # ── ЗАГОЛОВОК ДОКУМЕНТА ───────────────────────────
         _para(doc, title.upper(),
               align=WD_ALIGN_PARAGRAPH.CENTER,
@@ -248,10 +284,13 @@ def generate_word(content: str, title: str, teacher_name: str = "", director_nam
         _add_kindergarten_cycle_schedule(doc, cycle_data)
     elif perspective_data:
         _add_perspective_plan(doc, perspective_data)
+    elif is_application:
+        _add_application(doc, _strip_none_values(content), title)
     else:
-        _parse_content(doc, re.sub(r"\n\s*\n(\s*\n)+", "\n\n", _strip_none_values(_strip_repeated_title(content, title))).strip("\n"))
+        clean = _strip_none_values(_strip_repeated_title(content, title), registry_doc_type in OWN_SIGNATURES)
+        _parse_content(doc, re.sub(r"\n\s*\n(\s*\n)+", "\n\n", clean).strip("\n"))
 
-    _add_signature_block(doc, teacher_name, director_name, lang)
+    _add_signature_block(doc, teacher_name, director_name, lang, registry_doc_type)
 
     fname = os.path.join(tempfile.gettempdir(), f"docura_{datetime.now().strftime('%Y%m%d_%H%M%S')}.docx")
     doc.save(fname)
@@ -276,6 +315,11 @@ def _strip_repeated_title(content: str, title: str) -> str:
         tw = re.findall(r"\w+", title.lower())[:2]
         lw = re.findall(r"\w+", line.lower())[:2]
         same_head = len(tw) == 2 and tw == lw and line.strip().upper() == line.strip() and len(line.strip()) < 70
+        # «ХАТ» под «АТА-АНАЛАРҒА ХАТ», «СПРАВКА» под «СПРАВКА ОБ ОТСУТСТВИИ»: все слова строки уже есть в названии
+        words = re.findall(r"\w+", line.lower())
+        inside = (line.strip().upper() == line.strip() and 0 < len(words) <= 4
+                  and all(any(t[:5] == w[:5] for t in re.findall(r"\w+", title.lower())) for w in words))
+        same_head = same_head or inside
         if want and got and (same_head or got == want or (len(got) > 6 and (got in want or want in got))):
             return "\n".join(lines[:idx] + lines[idx + 1:])
         break

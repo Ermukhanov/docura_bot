@@ -99,8 +99,8 @@ def _looks_like_action_request(text: str) -> bool:
 def _week_period() -> str:
     today = now_local().date()
     monday = today - timedelta(days=today.weekday())
-    sunday = monday + timedelta(days=6)
-    return f"{monday:%d.%m.%Y}–{sunday:%d.%m.%Y}"
+    friday = monday + timedelta(days=4)  # в форме только рабочие дни
+    return f"{monday:%d.%m.%Y}–{friday:%d.%m.%Y}"
 
 
 def _greeting_word(lang: str) -> str:
@@ -731,24 +731,28 @@ class ConciergeHandler:
             students = await self.db.get_students(user_id)
         except Exception:
             return
-        tokens = [t for t in re.split(r"[\s,]+", hint) if len(t) >= 4]
-        for s in students:
-            full = (s.get("name") or "").casefold()
-            if full and (full in hint or hint in full or any(t in full for t in tokens)):
-                grades = json.loads(s.get("grades") or "{}")
-                ach = json.loads(s.get("achievements") or "[]")
-                answers.setdefault("student_name", f"{s['name']}, {s['class_name']}")
-                answers.setdefault("performance", ", ".join(f"{k}-{v}" for k, v in grades.items()) if grades else "нет данных")
-                answers.setdefault("activities", ", ".join(ach) if ach else "нет")
-                answers.setdefault("behavior", s.get("behavior") or "хорошее")
-                for src, dst in (("parents", "parents"), ("parent_phone", "parent_phone"), ("birth_date", "birth_date"),
-                                 ("absences", "absences"), ("address", "address"), ("health_group", "health_group")):
-                    answers.setdefault(dst, s.get(src, ""))
-                if task["doc_type"] == "kg_individual_development_card":
-                    answers["child_name"] = s["name"]
-                    answers["group"] = s["class_name"]
-                task["student_id"] = s["id"]
-                return
+        from handlers.doc_quality import match_student
+        s = match_student(hint, students or [])
+        if not s:
+            return
+        # Берём только то, что реально заполнено в базе: значения «по умолчанию»
+        # («поведение хорошее») попадали в документ как факты.
+        grades = json.loads(s.get("grades") or "{}")
+        ach = json.loads(s.get("achievements") or "[]")
+        answers.setdefault("student_name", f"{s['name']}, {s['class_name']}")
+        if grades:
+            answers.setdefault("performance", ", ".join(f"{k}-{v}" for k, v in grades.items()))
+        if ach:
+            answers.setdefault("activities", ", ".join(ach))
+        extra = {"characteristic": ("behavior", "birth_date", "absences"), "kg_child_characteristic": ("behavior", "birth_date"),
+                 "housing_survey_act": ("parents", "address", "birth_date"), "individual_work_plan": ("birth_date",)}
+        for key in extra.get(task["doc_type"], ()):
+            if s.get(key):
+                answers.setdefault(key, s[key])
+        if task["doc_type"] == "kg_individual_development_card":
+            answers["child_name"] = s["name"]
+            answers.setdefault("group", s["class_name"])
+        task["student_id"] = s["id"]
 
     def _missing_message(self, task: dict, missing: list[dict], need_lang: bool, ui_lang: str) -> str:
         lines = []
@@ -823,6 +827,9 @@ class ConciergeHandler:
             if extracted["intent"] == "other" and not extracted["answers"] and not extracted["doc_lang"]:
                 return False
             task["answers"].update(extracted["answers"])
+            # Исходные слова пользователя тоже отдаём генератору: тема или деталь, для которой
+            # нет отдельного поля, раньше терялась («тема Зима» в перспективном плане).
+            task["source_text"] = (task.get("source_text", "") + "\n" + user_text).strip()[-1500:]
             if extracted["doc_lang"]:
                 task["doc_lang"] = extracted["doc_lang"]
             await self._apply_student_from_db(task, user_id)
@@ -855,6 +862,8 @@ class ConciergeHandler:
         for key in PROFILE_PREFILL_KEYS:
             if not answers.get(key) and profile.get(key):
                 answers[key] = profile[key]
+        if task.get("source_text"):
+            answers["source_text"] = task["source_text"]
         # «автоматически» -> понятная для генератора формулировка на языке документа
         auto = {"ru": "автоматически", "kz": "автоматты", "en": "automatic"}.get(doc_lang, "автоматически")
         for k, v in list(answers.items()):
