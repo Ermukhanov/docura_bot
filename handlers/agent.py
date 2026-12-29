@@ -135,7 +135,7 @@ class AgentHandler:
 
         if data.startswith("agent_schedule") and (not user or not user.get("subscribed")):
             await query.edit_message_text(
-                "Эта функция доступна в PRO. Docura сможет помнить твоё расписание, напоминать о документах и помогать готовить черновики заранее."
+                ("Режим дня доступен в PRO. Пришлите его один раз, и я буду напоминать о занятиях." if is_kg else "Расписание доступно в PRO. Пришлите его один раз, и я буду напоминать об уроках.")
                 if lang == "ru" else
                 "Бұл функция PRO тарифінде қолжетімді. Docura кестеңізді есте сақтап, құжаттар туралы еске салып, құжат жобасын алдын ала дайындауға көмектеседі.",
                 reply_markup=InlineKeyboardMarkup([

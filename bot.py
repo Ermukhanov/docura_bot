@@ -585,9 +585,40 @@ async def post_init(app: Application):
         BotCommand("history", "📚 Мои документы"),
         BotCommand("profile", "👤 Профиль и настройки"),
         BotCommand("tariffs", "⭐ Тариф"),
-        BotCommand("help",    "❓ Помощь"),
+        BotCommand("help",    "💡 Что умеет бот"),
     ]
     await app.bot.set_my_commands(commands_ru)
+    commands_kz = [
+        BotCommand("new",     "📄 Құжат жасау"),
+        BotCommand("menu",    "🏠 Басты мәзір"),
+        BotCommand("history", "📚 Құжаттарым"),
+        BotCommand("profile", "👤 Профиль және баптаулар"),
+        BotCommand("tariffs", "⭐ Тариф"),
+        BotCommand("help",    "💡 Бот не істей алады"),
+    ]
+    # Текст, который человек видит ещё до кнопки «Старт».
+    about = (
+        "Документы для воспитателей детского сада за пару минут.\n\n"
+        "• Циклограмма, перспективный план, карта развития\n"
+        "• Отчёты, характеристики, сценарии утренников\n"
+        "• На казахском и русском, готовый Word файл\n\n"
+        "Первые 3 документа бесплатно. Нажмите «Старт»."
+    )
+    about_kz = (
+        "Балабақша тәрбиешілеріне арналған құжаттар бірнеше минутта.\n\n"
+        "• Циклограмма, перспективалық жоспар, даму картасы\n"
+        "• Есептер, мінездемелер, ертеңгілік сценарийлері\n"
+        "• Қазақша және орысша, дайын Word файлы\n\n"
+        "Алғашқы 3 құжат тегін. «Старт» батырмасын басыңыз."
+    )
+    try:
+        await app.bot.set_my_commands(commands_kz, language_code="kk")
+        await app.bot.set_my_description(about)
+        await app.bot.set_my_description(about_kz, language_code="kk")
+        await app.bot.set_my_short_description("Документы для воспитателей детсада: циклограмма, планы, отчёты. Готовый Word файл.")
+        await app.bot.set_my_short_description("Тәрбиешілерге құжаттар: циклограмма, жоспар, есеп. Дайын Word файлы.", language_code="kk")
+    except Exception as e:  # описание не должно мешать запуску
+        logger.warning("Не удалось обновить описание бота: %s", e)
     logger.info("✅ Меню команд установлено")
     logger.info("🔔 Планировщик уведомлений запущен")
     logger.info("⏳ Проверка истечения подписок запущена")

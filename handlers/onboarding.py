@@ -14,6 +14,12 @@ SITE_URL = os.getenv("SITE_URL", "https://docurakz.vercel.app/")
 # пользователей (код и данные учителей сохранены). Вернуть: KINDERGARTEN_ONLY=0.
 KINDERGARTEN_ONLY = os.getenv("KINDERGARTEN_ONLY", "1") != "0"
 
+# Сразу видно, что можно не искать кнопку, а написать или сказать голосом.
+EXAMPLE_RU = "Или просто напишите: " + (
+    "«Циклограмма, средняя группа, тема Зима»" if KINDERGARTEN_ONLY else "«КСП, 6 класс, тема Дроби»")
+EXAMPLE_KZ = "Немесе жай жазыңыз: " + (
+    "«Циклограмма, ортаңғы топ, тақырыбы Қыс»" if KINDERGARTEN_ONLY else "«6-сынып ҚМЖ, тақырыбы Бөлшектер»")
+
 MENU_BTN   = lambda lang: InlineKeyboardButton("🏠 " + ("Главное меню" if lang == "ru" else "Басты мәзір"), callback_data="menu_main")
 CANCEL_BTN = lambda lang: InlineKeyboardButton("❌ " + ("Отмена" if lang == "ru" else "Болдырмау"), callback_data="menu_main")
 
@@ -65,11 +71,13 @@ class OnboardingHandler:
         who_kz = "балабақша тәрбиешілеріне" if KINDERGARTEN_ONLY else "мұғалімдер мен тәрбиешілерге"
         text = (
             f"👋 Здравствуйте! Я Docura, делаю документы для {who_ru}.\n\n"
-            "Нажмите, что нужно, ответьте на 2 вопроса и получите готовый Word файл."
+            "Нажмите, что нужно, ответьте на 2 вопроса и получите готовый Word файл.\n\n"
+            + EXAMPLE_RU
             + free_ru
         ) if lang == "ru" else (
             f"👋 Сәлеметсіз бе! Мен Docura, {who_kz} құжат жасаймын.\n\n"
-            "Керегін басыңыз, 2 сұраққа жауап беріңіз, дайын Word файлын аласыз."
+            "Керегін басыңыз, 2 сұраққа жауап беріңіз, дайын Word файлын аласыз.\n\n"
+            + EXAMPLE_KZ
             + free_kz
         )
         await message.reply_text(text, reply_markup=self._first_screen_keyboard(lang))

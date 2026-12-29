@@ -1,3 +1,4 @@
+import hashlib
 import aiosqlite
 import logging
 import json
@@ -41,6 +42,12 @@ FUNNEL_EVENTS = {
     "start", "doc_type_chosen", "doc_generated", "lang_chosen", "role_chosen",
     "profile_done", "paywall_shown", "generation_failed", "feedback", "org_joined",
 }
+
+
+def anon_id(tg_id) -> str:
+    """Короткая метка человека для логов: видно путь одного пользователя, но не кто это."""
+    salt = os.getenv("TELEGRAM_TOKEN", "")
+    return hashlib.sha256(f"{salt}:{tg_id}".encode()).hexdigest()[:6]
 
 
 class Database:
@@ -606,7 +613,7 @@ class Database:
             )
             await db.commit()
             new_id = cursor.lastrowid
-        logging.getLogger("funnel").info("FUNNEL doc_generated %s src=%s", doc_type, await self.get_source(teacher_id) or "-")
+        logging.getLogger("funnel").info("FUNNEL doc_generated %s src=%s u=%s", doc_type, await self.get_source(teacher_id) or "-", anon_id(teacher_id))
         return new_id
 
     async def update_document_feedback(self, document_id: int, feedback: str):
@@ -810,7 +817,7 @@ class Database:
             )
             await db.commit()
         # Обезличенная строка для логов: на каком шаге и из какой рекламы, без id человека
-        logging.getLogger("funnel").info("FUNNEL %s %s src=%s", event, doc_type or "-", await self.get_source(tg_id) or "-")
+        logging.getLogger("funnel").info("FUNNEL %s %s src=%s u=%s", event, doc_type or "-", await self.get_source(tg_id) or "-", anon_id(tg_id))
 
     async def get_source(self, tg_id: int) -> str:
         async with aiosqlite.connect(self.db_path) as db:

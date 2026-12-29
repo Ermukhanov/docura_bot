@@ -1837,8 +1837,15 @@ class DocumentHandler:
              InlineKeyboardButton("📤 Коллеге" if ru else "📤 Әріптеске", url=share_url)],
             [InlineKeyboardButton("🏠 Главное меню" if ru else "🏠 Басты мәзір", callback_data="menu_main")],
         ]
+        text = "📄 Документ готов! Что дальше?" if ru else "📄 Құжат дайын! Келесі не?"
+        from handlers.tips import next_tip
+        tip = next_tip(fresh_user, "ru" if ru else "kz", fresh_user.get("free_used", 0) or 0)
+        if tip:
+            text += "\n\n" + tip[0]
+            if tip[1]:
+                keyboard.insert(1, [InlineKeyboardButton(tip[1], callback_data=tip[2])])
         await message.reply_text(
-            "📄 Документ готов! Что дальше?" if ru else "📄 Құжат дайын! Келесі не?",
+            text,
             reply_markup=InlineKeyboardMarkup(keyboard),
         )
 
