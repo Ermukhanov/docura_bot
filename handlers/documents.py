@@ -834,7 +834,11 @@ async def cycle_grid_from_ai(client, answers: dict, user: dict, lang: str) -> di
     """План циклограммы по форме приказа №130 (23 строки × 5 дней) от ИИ. None — если ответ не разобрать."""
     from handlers import cycle_form
     known = {k: v for k, v in (answers or {}).items() if v not in (None, "", "None")}
+    known["period"] = cycle_form.period_text(known.get("period") or "")
     group = cycle_form.clean_group(known.get("group") or (user or {}).get("age_group") or "", lang)
+    age = cycle_form.age_text(known.get("age"), lang)
+    if age and not cycle_form.age_text(group, lang):
+        group = f"{group}, {age}"
     prompt = cycle_form.build_prompt(known, group, lang)
     msg = await client.messages.create(model=GEN_MODEL, max_tokens=8000, messages=[{"role": "user", "content": prompt}])
     raw = msg.content[0].text if msg.content else ""
@@ -1343,6 +1347,7 @@ class DocumentHandler:
         )
 
     async def _start_cycle_schedule(self, query, context, user, lang):
+        from handlers import cycle_form
         # ВАЖНО: язык документа берём строго из doc_lang, выбранного пользователем
         # для ЭТОГО документа — не из языка интерфейса и не из сохранённого старого
         # профильного языка. Эта строка уже однажды чинила похожую ошибку — не откатывать.
@@ -1363,7 +1368,9 @@ class DocumentHandler:
 
         questions = []
         if not answers.get("group"):
-            questions.append({"key": "group", "q": "Для какой группы сделать циклограмму?" if lang == "ru" else "Циклограмма қай топқа керек?"})
+            questions.append({"key": "group", "q": "Для какой группы циклограмма и какой возраст детей? Например: средняя группа, 3–4 года" if lang == "ru" else "Циклограмма қай топқа керек және балалардың жасы нешеде? Мысалы: ортаңғы топ, 3–4 жас"})
+        elif not cycle_form.age_text(answers["group"], lang):
+            questions.append({"key": "age", "q": "Какой возраст детей в группе? Например: 3–4 года" if lang == "ru" else "Топтағы балалардың жасы нешеде? Мысалы: 3–4 жас"})
         questions.extend([
             {"key": "period", "q": "На какую неделю или даты нужна циклограмма?" if lang == "ru" else "Қай аптаға немесе қай күндерге керек?"},
             {"key": "week_topic", "q": "Какая тема недели? Например: Домашние животные, Лето, Транспорт" if lang == "ru" else "Аптаның тақырыбы қандай? Мысалы: Үй жануарлары, Жаз, Көлік"},

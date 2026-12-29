@@ -327,7 +327,7 @@ def _cycle_fallback_plan(topic: str, lang: str) -> dict:
 
 def _add_kindergarten_cycle_schedule(doc, data: dict):
     """Циклограмма по форме приказа МП РК №130 (Приложение 2): 23 строки режима дня × Пн–Пт."""
-    from handlers.cycle_form import ROWS, HEADER, form_lang, common_text, clean_group, label as row_label
+    from handlers.cycle_form import ROWS, HEADER, form_lang, common_text, clean_group, age_text, period_text, week_holidays, day_off, label as row_label
     missing = validate_cycle_schedule_data(data)
     if missing:
         raise ValueError("Не заполнены обязательные поля: " + ", ".join(missing))
@@ -340,14 +340,13 @@ def _add_kindergarten_cycle_schedule(doc, data: dict):
     H = HEADER[fl]
     topic = value("week_topic")
     group = clean_group(value("group"), lang)
-    age = _clean(data.get("age")) or ""
-    if not age:
-        m = re.search(r"\d+\s*[-–]\s*\d+\s*(жас|лет|год)?", group)
-        age = m.group(0) if m else "________________"
+    period = period_text(value("period"))
+    free = week_holidays(period, lang)  # праздничные дни недели: занятий и режима в них нет
+    age = age_text(data.get("age"), lang) or age_text(group, lang) or "________________"
 
     _para(doc, H["title"].upper(), align=WD_ALIGN_PARAGRAPH.CENTER, bold=True, size=13, color=NAVY, space_after=6)
     for label, text in [(H["org"], value("organization")), (H["group"], group), (H["age"], age),
-                        (H["period"], value("period")), (H["topic"], topic)]:
+                        (H["period"], period), (H["topic"], topic)]:
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(0)
         _run(p, label + ": ", bold=True, size=10, color=NAVY)
@@ -392,17 +391,27 @@ def _add_kindergarten_cycle_schedule(doc, data: dict):
         _set_cell_borders(label_cell)
         _run(label_cell.paragraphs[0], row_label(form_row, lang), bold=True, size=8, color=NAVY)
         if kind == "common":
-            merged = row.cells[1].merge(row.cells[5])
-            _set_cell_borders(merged)
-            p = merged.paragraphs[0]
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            _run(p, common_text(key, plan, lang), size=8)
+            # Общий текст — на все рабочие дни; праздничный день из объединения исключаем
+            d = 0
+            while d < 5:
+                end = d
+                while d not in free and end + 1 < 5 and end + 1 not in free:
+                    end += 1
+                cell = row.cells[d + 1].merge(row.cells[end + 1]) if end > d else row.cells[d + 1]
+                _set_cell_borders(cell)
+                p = cell.paragraphs[0]
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                _run(p, day_off(lang) if d in free else common_text(key, plan, lang), size=8)
+                d = end + 1
             continue
         cells = plan["days"].get(key) or [""] * 5
         for d in range(5):
             cell = row.cells[d + 1]
             _set_cell_borders(cell)
             text = cells[d]
+            if d in free:
+                _run(cell.paragraphs[0], free[d] if r_idx == 1 else day_off(lang), size=8)
+                continue
             if add_events and key == "od":
                 text += " " + _L("Учесть при планировании", "Жоспарлау кезінде ескеру", "To consider when planning")[lang if lang in ("ru", "kz", "en") else "ru"] + f": {events}."
             _run(cell.paragraphs[0], text, size=8)

@@ -147,7 +147,9 @@ OPTIONAL_KEYS = {
 SPECIAL_FIELDS = {
     "kindergarten_cycle_schedule": [
         {"key": "group", "optional": False,
-         "q": {"ru": "Для какой группы нужна циклограмма?", "kz": "Циклограмма қай топқа керек?", "en": "Which group is the cyclogram for?"}},
+         "q": {"ru": "Группа и возраст детей (например: средняя группа, 3–4 года)", "kz": "Топ және балалардың жасы (мысалы: ортаңғы топ, 3–4 жас)", "en": "Group and children's age (e.g. middle group, 3–4 years)"}},
+        {"key": "age", "optional": False,
+         "q": {"ru": "Возраст детей (например: 3–4 года)", "kz": "Балалардың жасы (мысалы: 3–4 жас)", "en": "Children's age (e.g. 3–4 years)"}},
         {"key": "week_topic", "optional": False,
          "q": {"ru": "Тема недели (например: Домашние животные, Транспорт)", "kz": "Апта тақырыбы (мысалы: Үй жануарлары, Көлік)", "en": "Weekly theme (e.g. Pets, Transport)"}},
         {"key": "period", "optional": True,
@@ -673,6 +675,12 @@ class ConciergeHandler:
             if f["key"] in PROFILE_PREFILL_KEYS and profile.get(f["key"]):
                 continue
             out.append(f)
+        if task.get("doc_type") == "kindergarten_cycle_schedule" and any(f["key"] == "age" for f in out):
+            # Возраст спрашиваем отдельно, только если группа известна без возраста, и не больше одного раза
+            from handlers.cycle_form import age_text
+            group = answers.get("group") or profile.get("group") or ""
+            if not group or age_text(group, "ru") or task.get("age_asked"):
+                out = [f for f in out if f["key"] != "age"]
         return out
 
     async def _extract_answers(self, task: dict, fields: list[dict], user_text: str, ui_lang: str) -> dict:
@@ -745,6 +753,8 @@ class ConciergeHandler:
     def _missing_message(self, task: dict, missing: list[dict], need_lang: bool, ui_lang: str) -> str:
         lines = []
         for f in missing:
+            if f["key"] == "age":
+                task["age_asked"] = True
             lines.append("• " + f["label"] + (f"  ({f['hint']})" if f["hint"] else ""))
         if need_lang:
             lines.append("• " + ("На каком языке составить документ?" if ui_lang == "ru" else "Құжатты қай тілде жасау керек?"))

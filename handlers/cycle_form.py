@@ -178,6 +178,39 @@ MONTHS = [("январ", "қаңтар"), ("феврал", "ақпан"), ("ма
           ("июл", "шілде"), ("август", "тамыз"), ("сентябр", "қыркүйек"), ("октябр", "қазан"), ("ноябр", "қараша"), ("декабр", "желтоқсан")]
 
 
+def age_text(text: str, lang: str) -> str:
+    """Возраст из текста на языке документа: «средняя, 3-4 года» → «3–4 жас». Пусто — возраст не назван."""
+    text = str(text or "").lower()
+    m = re.search(r"(?<!\d)([1-7])\s*(?:[-–—]|до|нан|ден)\s*([1-7])(?!\d)", text)
+    if m:
+        value, last = f"{m.group(1)}–{m.group(2)}", int(m.group(2))
+    else:
+        m = re.search(r"(?<!\d)([1-7])\s*(?:жас|лет|год|years?)", text) or re.fullmatch(r"\s*([1-7])\s*", text)
+        if not m:
+            return ""
+        value, last = m.group(1), int(m.group(1))
+    unit = {"kz": "жас", "en": "years"}.get(form_lang(lang)) or ("год" if value == "1" else "года" if last < 5 else "лет")
+    return f"{value} {unit}"
+
+
+def period_text(period: str, today: date | None = None) -> str:
+    """«келесі апта» / «следующая неделя» → точные даты Пн–Пт. Остальное не меняем."""
+    text, today = " ".join(str(period or "").split()), today or date.today()
+    low = text.lower()
+    if re.search(r"\d", low):
+        return text
+    monday = today - timedelta(days=today.weekday())
+    if re.search(r"келесі|следующ|next", low):
+        monday += timedelta(days=7)
+    elif not re.search(r"осы|бұл|ағымдағы|эт[аоу]|текущ|this|current|автомат|automatic", low):
+        return text
+    return f"{monday:%d.%m.%Y}–{monday + timedelta(days=4):%d.%m.%Y}"
+
+
+def day_off(lang: str) -> str:
+    return {"kz": "Мереке күні", "en": "Public holiday"}.get(form_lang(lang), "Праздничный день")
+
+
 def week_monday(period: str, today: date | None = None) -> date | None:
     """Понедельник недели из текста периода: «28.12.2026–03.01.2027» или «11–15 қаңтар». None — не понял."""
     text, today = (period or "").lower(), today or date.today()
