@@ -834,11 +834,11 @@ async def cycle_grid_from_ai(client, answers: dict, user: dict, lang: str) -> di
     """План циклограммы по форме приказа №130 (23 строки × 5 дней) от ИИ. None — если ответ не разобрать."""
     from handlers import cycle_form
     known = {k: v for k, v in (answers or {}).items() if v not in (None, "", "None")}
-    group = known.get("group") or (user or {}).get("age_group") or ""
+    group = cycle_form.clean_group(known.get("group") or (user or {}).get("age_group") or "", lang)
     prompt = cycle_form.build_prompt(known, group, lang)
     msg = await client.messages.create(model=GEN_MODEL, max_tokens=8000, messages=[{"role": "user", "content": prompt}])
     raw = msg.content[0].text if msg.content else ""
-    return cycle_form.parse_ai(raw)
+    return cycle_form.polish(cycle_form.parse_ai(raw), known.get("period") or "", lang)
 
 
 def cycle_grid_text(grid: dict, lang: str) -> str:

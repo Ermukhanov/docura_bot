@@ -327,7 +327,7 @@ def _cycle_fallback_plan(topic: str, lang: str) -> dict:
 
 def _add_kindergarten_cycle_schedule(doc, data: dict):
     """Циклограмма по форме приказа МП РК №130 (Приложение 2): 23 строки режима дня × Пн–Пт."""
-    from handlers.cycle_form import ROWS, HEADER, form_lang, common_text, label as row_label
+    from handlers.cycle_form import ROWS, HEADER, form_lang, common_text, clean_group, label as row_label
     missing = validate_cycle_schedule_data(data)
     if missing:
         raise ValueError("Не заполнены обязательные поля: " + ", ".join(missing))
@@ -339,7 +339,7 @@ def _add_kindergarten_cycle_schedule(doc, data: dict):
     fl = form_lang(lang)
     H = HEADER[fl]
     topic = value("week_topic")
-    group = value("group")
+    group = clean_group(value("group"), lang)
     age = _clean(data.get("age")) or ""
     if not age:
         m = re.search(r"\d+\s*[-–]\s*\d+\s*(жас|лет|год)?", group)
