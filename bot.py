@@ -17,6 +17,7 @@ from handlers.main_menu import MainMenuHandler
 from handlers.documents import DocumentHandler
 from handlers.profile import ProfileHandler
 from handlers.admin import AdminHandler, ADMIN_IDS
+from handlers.update_processor import PerUserUpdateProcessor
 from handlers.feedback import FeedbackHandler
 from handlers.voice import VoiceHandler
 from handlers.agent import AgentHandler
@@ -607,6 +608,7 @@ async def run():
         .token(TELEGRAM_TOKEN)
         .persistence(_dialog_persistence())
         .post_init(post_init)
+        .concurrent_updates(PerUserUpdateProcessor())
         .build()
     )
 
