@@ -36,6 +36,18 @@ class FunnelTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(steps.get("registration_question_2"), 1)
         self.assertNotIn(3, [row for row in r["stuck"]])
 
+    async def test_source_of_new_users(self):
+        for uid, src in ((21, "s_ig"), (22, "s_ig"), (23, ""), (24, "s_wa_1")):
+            await self.db.upsert_user(uid, {"lang": "kz"})
+            await self.db.log_funnel_event(uid, "start", src)
+        await self.db.log_funnel_event(21, "start", "s_wa_1")  # повторный вход не меняет первый источник
+        with self.assertLogs("funnel", "INFO") as logs:
+            await self.db.save_document(21, "lesson_plan", "КСП", "т", 90)
+        self.assertIn("doc_generated lesson_plan src=s_ig", logs.output[0])
+        self.assertNotIn("21", logs.output[0])
+        r = await self.db.get_funnel_report(30)
+        self.assertEqual([(x["source"], x["started"], x["doc1"]) for x in r["sources"]], [("s_ig", 2, 1), ("s_wa_1", 1, 0)])
+
     async def test_feedback_bonus_only_once_and_winback_targets_users_without_docs(self):
         import aiosqlite
         for uid in (10, 11):

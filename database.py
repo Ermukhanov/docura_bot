@@ -1,4 +1,5 @@
 import aiosqlite
+import logging
 import json
 import os
 from typing import Any
@@ -604,7 +605,9 @@ class Database:
                 (teacher_id,),
             )
             await db.commit()
-            return cursor.lastrowid
+            new_id = cursor.lastrowid
+        logging.getLogger("funnel").info("FUNNEL doc_generated %s src=%s", doc_type, await self.get_source(teacher_id) or "-")
+        return new_id
 
     async def update_document_feedback(self, document_id: int, feedback: str):
         """Сохраняет оценку, не меняя историю и содержимое документа."""
@@ -806,6 +809,17 @@ class Database:
                 (tg_id, event, doc_type or ""),
             )
             await db.commit()
+        # Обезличенная строка для логов: на каком шаге и из какой рекламы, без id человека
+        logging.getLogger("funnel").info("FUNNEL %s %s src=%s", event, doc_type or "-", await self.get_source(tg_id) or "-")
+
+    async def get_source(self, tg_id: int) -> str:
+        async with aiosqlite.connect(self.db_path) as db:
+            async with db.execute(
+                "SELECT doc_type FROM funnel_events WHERE tg_id=? AND event='start' AND doc_type LIKE 's\\_%' ESCAPE '\\' ORDER BY id LIMIT 1",
+                (tg_id,),
+            ) as cur:
+                row = await cur.fetchone()
+        return row[0] if row else ""
 
     async def get_funnel_report(self, days: int | None = 30) -> dict:
         """Воронка новых пользователей за период (по таблицам users/documents —
@@ -851,6 +865,14 @@ class Database:
                     WHERE f.tg_id IN (SELECT tg_id FROM p) AND f.event IN ('generation_failed','paywall_shown') GROUP BY f.event"""
             ) as cur:
                 row["problems"] = {r["event"]: r["c"] for r in await cur.fetchall()}
+            async with db.execute(
+                people + """, src AS (SELECT tg_id, doc_type AS s, MIN(id) FROM funnel_events
+                        WHERE event='start' AND doc_type LIKE 's\\_%' ESCAPE '\\' GROUP BY tg_id)
+                    SELECT src.s AS source, COUNT(*) AS started,
+                      SUM(CASE WHEN EXISTS(SELECT 1 FROM documents d WHERE d.teacher_id=src.tg_id) THEN 1 ELSE 0 END) AS doc1
+                    FROM src JOIN p ON p.tg_id=src.tg_id GROUP BY src.s ORDER BY started DESC LIMIT 10"""
+            ) as cur:
+                row["sources"] = [dict(r) for r in await cur.fetchall()]
             async with db.execute(
                 "SELECT reason, COUNT(*) AS c FROM user_feedback GROUP BY reason ORDER BY c DESC"
             ) as cur:

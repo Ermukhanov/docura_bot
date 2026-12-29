@@ -1,3 +1,4 @@
+import re
 import os
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ContextTypes
@@ -51,7 +52,10 @@ class OnboardingHandler:
         telegram_lang = (getattr(update.effective_user, "language_code", "") or "").lower()
         lang = (user or {}).get("lang") or ("kz" if telegram_lang.startswith(("kk", "kz")) else "ru")
         await self.db.upsert_user(user_id, {"lang": lang, "lang_selected": 1})
-        await self.db.log_funnel_event(user_id, "start")
+        # Метка рекламной ссылки: t.me/docurakz_bot?start=s_ig → видно, откуда пришёл человек
+        arg = (context.args or [""])[0].lower()
+        src = arg[:24] if re.fullmatch(r"s_[a-z0-9_]{1,22}", arg) else ""
+        await self.db.log_funnel_event(user_id, "start", src)
         context.user_data.clear()
         context.user_data["onboard_step"] = 0
         context.user_data["onboard_quick_start"] = True

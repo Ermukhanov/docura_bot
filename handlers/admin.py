@@ -589,6 +589,10 @@ class AdminHandler:
         if probs:
             text += (f"⚠️ Ошибка генерации: *{probs.get('generation_failed', 0)}* чел.  "
                      f"💳 Упёрлись в оплату: *{probs.get('paywall_shown', 0)}* чел.\n")
+        if r.get("sources"):
+            text += "\n🔗 *Откуда пришли (нажали /start → получили документ):*\n"
+            for row in r["sources"]:
+                text += f"  • {_esc(row['source'][2:])}: {row['started']} → {row['doc1']}\n"
         if r["stuck"]:
             text += "\n🧱 *На каком шаге остановились те, у кого 0 документов:*\n"
             for row in r["stuck"]:
