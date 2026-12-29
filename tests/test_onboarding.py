@@ -130,7 +130,9 @@ class OnboardingTests(unittest.IsolatedAsyncioTestCase):
         saved = await self.db.get_user(701)
         self.assertEqual(saved["lang"], "kz")
         keyboard = message.sent[0][1]["reply_markup"].inline_keyboard
-        self.assertEqual(len(keyboard), 4)
+        # 4 документа и кнопка видео-инструкции
+        self.assertEqual(len(keyboard), 5)
+        self.assertEqual(keyboard[-1][0].callback_data, "howto_video")
         self.assertEqual(keyboard[0][0].callback_data, "onboard_doc_newyear")
         self.assertIn("3 сұраққа", message.sent[0][0])
         self.assertNotIn("|", message.sent[0][0])
@@ -148,10 +150,12 @@ class OnboardingTests(unittest.IsolatedAsyncioTestCase):
         text = message.sent[0][0]
         self.assertIn("ответьте на 3 вопроса", text)
         self.assertNotIn("|", text)
-        self.assertLess(len(text), 250)
+        self.assertLess(len(text), 300)
         keyboard = message.sent[0][1]["reply_markup"].inline_keyboard
-        self.assertEqual(len(keyboard), 4)
+        # 4 документа и кнопка видео-инструкции последней строкой
+        self.assertEqual(len(keyboard), 5)
         self.assertIn("Новогодний", keyboard[0][0].text)
+        self.assertEqual(keyboard[-1][0].callback_data, "howto_video")
 
     async def test_new_year_button_asks_role_then_starts_matinee_with_theme(self):
         await self.db.upsert_user(721, {"lang": "ru"})

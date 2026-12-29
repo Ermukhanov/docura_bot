@@ -108,7 +108,7 @@ class OnboardingHandler:
              InlineKeyboardButton("🧸 Циклограмма", callback_data="onboard_doc_cycle")],
             [InlineKeyboardButton("👤 Характеристика" if ru else "👤 Мінездеме", callback_data="onboard_doc_characteristic")],
             [InlineKeyboardButton("📄 Другой документ" if ru else "📄 Басқа құжат", callback_data="onboard_doc_other")],
-        ])
+        ] + video_row(lang))
 
     async def _show_quick_role(self, query, lang, context=None, user_id=None):
         if KINDERGARTEN_ONLY and context is not None:
