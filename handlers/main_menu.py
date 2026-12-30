@@ -8,6 +8,14 @@ from database import Database, free_limit_for
 
 SITE_URL = os.getenv("SITE_URL", "https://docurabot-production.up.railway.app/")
 
+CHANNEL_URL = "https://t.me/docurakz"
+
+
+def channel_button(lang: str) -> InlineKeyboardButton:
+    """Канал для воспитателей: образцы, советы, новости."""
+    return InlineKeyboardButton("📢 " + ("Канал воспитателей" if lang == "ru" else "Тәрбиешілер арнасы"), url=CHANNEL_URL)
+
+
 class MainMenuHandler:
     def __init__(self, db: Database):
         self.db = db
@@ -117,6 +125,7 @@ class MainMenuHandler:
                 InlineKeyboardButton("👤 Профиль", callback_data="menu_profile"),
             ],
             [InlineKeyboardButton("💡 " + ("Что умеет бот" if ru else "Бот не істей алады"), callback_data="menu_help")],
+            *([[channel_button(lang)]] if is_kg else []),
         ]
 
     async def callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -158,6 +167,7 @@ class MainMenuHandler:
             from handlers.howto import video_row
             keyboard = video_row(lang) + [
                 [InlineKeyboardButton("🌐 Личный кабинет на сайте" if lang == "ru" else "🌐 Сайттағы жеке кабинет", url=SITE_URL)],
+                [channel_button(lang)],
                 [InlineKeyboardButton(t(lang, "back"), callback_data="menu_main")]
             ]
             is_kg = (user or {}).get("role") == "kindergarten"
