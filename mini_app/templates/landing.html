@@ -123,36 +123,6 @@ section{padding:88px 0 0}
 .kids .cell + .cell::before{left:46px}
 .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;flex:none;letter-spacing:0}
 
-/* Живая циклограмма */
-.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 18px;border-bottom:.5px solid var(--sep)}
-#themes{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:0;font:inherit;font-size:15px;font-weight:600;color:var(--label);background:var(--fill);border-radius:999px;padding:8px 15px;min-height:40px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--blue);color:#fff}
-.state{margin-left:auto;font-size:15px;font-weight:600;color:#248A3D}
-.state.busy{color:#6C6C70}
-.week{width:100%;border-collapse:collapse;table-layout:fixed}
-.week th,.week td{text-align:left;vertical-align:top;padding:11px 14px;font-size:14px;line-height:1.35;letter-spacing:-.01em;border-right:.5px solid var(--sep);border-bottom:.5px solid var(--sep)}
-.week tr>*:last-child{border-right:0}
-.week thead th{font-size:13px;color:#6C6C70;font-weight:600}
-.week th:first-child{width:118px;font-weight:600}
-.week tbody td{height:78px}
-.week td.ev{background:rgba(0,122,255,.1);font-weight:600}
-.days{display:none}
-.under{display:flex;flex-wrap:wrap;gap:6px 20px;padding:13px 18px;font-size:14px;color:#6C6C70}
-.under a{margin-left:auto;color:#0062CC;font-weight:600}
-/* Проверка к лицензии */
-.lic{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
-.lic .btn{margin-top:24px}
-.lic label{cursor:pointer}
-.lic input{appearance:none;width:26px;height:26px;border-radius:50%;border:1.5px solid #C4C4C7;flex:none;margin:0;display:grid;place-items:center;cursor:pointer}
-.lic input:checked{background:var(--blue);border-color:var(--blue)}
-.lic input:checked::after{content:"";width:11px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
-.lic label.cell + label.cell::before{left:58px}
-.score{padding:16px 18px;border-bottom:.5px solid var(--sep);font-weight:600}
-.meter{display:flex;gap:4px;margin-top:10px}
-.meter i{flex:1;height:6px;border-radius:3px;background:var(--fill);transition:background .2s}
-.meter i.on{background:var(--blue)}
-
 /* Цены */
 .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
 .price{background:var(--card);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column}
@@ -199,19 +169,6 @@ footer a:hover{color:var(--blue)}
   .pair{grid-template-columns:1fr}
   .chat{min-height:0}
 }
-@media (max-width:860px){.lic{grid-template-columns:1fr;gap:28px}}
-@media (max-width:760px){
-  .state{margin-left:0;width:100%}
-  .days{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:12px 16px;padding:2px;background:var(--fill);border-radius:9px}
-  .days button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--label);min-height:38px;border-radius:7px}
-  .days button[aria-pressed="true"]{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
-  .week,.week tbody{display:block}.week thead{display:none}
-  .week tbody tr{display:grid;grid-template-columns:104px 1fr;border-top:.5px solid var(--sep)}
-  .week th:first-child{width:auto}
-  .week tbody td{display:none;height:74px;font-size:16px;border-right:0}
-  .week tbody td.show{display:block}
-  .under a{margin-left:0}
-}
 </style>
 </head>
 <body>
@@ -222,7 +179,6 @@ footer a:hover{color:var(--blue)}
     <nav class="links" aria-label="Разделы">
       <a href="#how" data-i="nav_how">Как это работает</a>
       <a href="#docs" data-i="nav_docs">Документы</a>
-      <a href="#license" data-i="nav_lic">Лицензия</a>
       <a href="#prices" data-i="nav_prices">Цены</a>
       <a href="#faq" data-i="nav_faq">Вопросы</a>
     </nav>
@@ -266,19 +222,6 @@ footer a:hover{color:var(--blue)}
       </div>
     </div>
   </div>
-
-  <section id="demo">
-    <div class="wrap">
-      <h2 class="title" data-i="d_h">Посмотрите, как заполняется неделя</h2>
-      <p class="sub" data-i="d_p">Выберите тему или добавьте утренник.</p>
-      <div class="group" style="margin-top:32px">
-        <div class="tools"><div id="themes"></div><button class="chip" id="event" type="button" aria-pressed="false" data-i="d_event">Утренник в пятницу</button><div class="state" id="state" aria-live="polite"></div></div>
-        <div class="days" id="days"></div>
-        <table class="week"><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table>
-        <div class="under"><span data-i="d_note">Сокращённый пример. В документе из бота 23 строки, по форме приказа № 130.</span><a id="sample" href="/static/samples/cyclogram_ru.docx" download data-i="d_file">Скачать полный пример в Word</a></div>
-      </div>
-    </div>
-  </section>
 
   <section id="how">
     <div class="wrap">
@@ -337,17 +280,6 @@ footer a:hover{color:var(--blue)}
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section id="license">
-    <div class="wrap lic">
-      <div>
-        <h2 class="title" data-i="l_h">Заведующей: готов ли садик к лицензии</h2>
-        <p class="sub" data-i="l_p">С 1 января 2027 года в Казахстане вводят лицензирование детских садов. Отметьте, что у вас уже есть. В боте все 10 требований приказа, расчёт кадров и отчёт в Word.</p>
-        <a class="btn btn-fill" href="https://t.me/docurakz_bot?start=license" data-i="l_b">Проверить свой садик</a>
-      </div>
-      <div class="group"><div class="score" aria-live="polite"><span id="score"></span><div class="meter" id="meter"></div></div><div id="checks"></div></div>
     </div>
   </section>
 
@@ -416,15 +348,6 @@ footer a:hover{color:var(--blue)}
 
 <script>
 const KZ = {
-  nav_lic:"Лицензия",
-  d_h:"Аптаның қалай толатынын көріңіз",
-  d_p:"Тақырыпты таңдаңыз немесе ертеңгілік қосыңыз.",
-  l_p:"2027 жылғы 1 қаңтардан бастап Қазақстанда балабақшаларды лицензиялау енгізіледі. Сізде не бар екенін белгілеңіз. Ботта бұйрықтың 10 талабының бәрі, кадр есебі және Word есебі бар.",
-  d_event:"Жұмада ертеңгілік",
-  d_note:"Бұл қысқартылған үлгі. Боттан келетін құжатта 23 жол бар, № 130 бұйрықтың нысаны бойынша.",
-  d_file:"Толық үлгіні Word-та жүктеу",
-  l_h:"Меңгерушіге: балабақша лицензияға дайын ба",
-  l_b:"Балабақшамды тексеру",
   nav_how:"Қалай жұмыс істейді", nav_docs:"Құжаттар", nav_prices:"Бағалар", nav_faq:"Сұрақтар",
   login:"Кіру", start_short:"Бастау",
   eyebrow:"Балабақша тәрбиешілеріне",
@@ -463,70 +386,15 @@ const KZ = {
 const RU = {};
 document.querySelectorAll('[data-i]').forEach(el => { if (!(el.dataset.i in RU)) RU[el.dataset.i] = el.textContent; });
 
-const D={
-ru:{days:["Понедельник","Вторник","Среда","Четверг","Пятница"],sh:["Пн","Вт","Ср","Чт","Пт"],rows:["Занятия","Прогулка","Игры"],head:"Режим дня",busy:"Заполняю",done:"Готово",
- ev:["Утренник для родителей","Короткая прогулка до утренника","Песни и хоровод с гостями"],
- score:n=>n===0?"Отметьте, что уже есть":n===5?"Все пять отмечены. Проверьте остальные в боте":"Отмечено "+n+" из 5",
- checks:["Планы, циклограммы и карты развития утверждены","У 75% педагогов это основное место работы","Есть медкабинет или договор с медорганизацией","Помещение своё или в аренде от 5 лет","Педагоги прошли курсы за последние 3 года"],
- themes:[
- {n:"Зима",c:[["Математика: один и много снежинок","Рисование: снегопад","Окружающий мир: что такое лёд","Казахский: «Қыс» и «қар»","Аппликация: снежинка"],["Смотрим на ветки в снегу","Кормим синиц у кормушки","Ищем следы на снегу","Строим снежный вал","Игра «Зайцы и волк»"],["«Оденем куклу на прогулку»","«Снежная карусель»","«Собери снеговика»","Ақ сүйек, национальная игра","«Назови зимнее слово»"]]},
- {n:"Наурыз",c:[["Рисование: узор «қошқар мүйіз»","Казахский: слова праздника","Лепка: баурсаки","Музыка: песня о весне","Аппликация: юрта"],["Ищем первые почки","Слушаем весенних птиц","Поливаем саженец","Смотрим, как тает снег","Игра «Көкпар» с мячом"],["«Собери юрту»","«Асық ату»","«Накроем дастархан»","«Тақия тастамақ»","«Угадай инструмент»"]]},
- {n:"Моя семья",c:[["Речь: рассказ о маме","Математика: кто выше, кто ниже","Рисование: мой дом","Казахский: «ата», «әже»","Конструирование: наш двор"],["Кто пришёл за нами сегодня","Помогаем подмести участок","Смотрим на дома вокруг","Игра «Найди пару»","Рисуем мелом семью"],["«Дочки-матери»","«Чьи это вещи»","«Накорми гостей»","«Кто что делает дома»","«Скажи ласково»"]]}]},
-kz:{days:["Дүйсенбі","Сейсенбі","Сәрсенбі","Бейсенбі","Жұма"],sh:["Дс","Сс","Ср","Бс","Жм"],rows:["Іс-әрекет","Серуен","Ойын"],head:"Күн тәртібі",busy:"Толтырып жатырмын",done:"Дайын",
- ev:["Ата-аналарға ертеңгілік","Ертеңгілік алдында қысқа серуен","Қонақтармен ән айту"],
- score:n=>n===0?"Сізде барын белгілеңіз":n===5?"Бесеуі де белгіленді. Қалғанын ботта тексеріңіз":"Белгіленді: "+n+"/5",
- checks:["Жоспар, циклограмма, даму карталары бекітілген","Педагогтердің 75%-ына бұл негізгі жұмыс орны","Медициналық кабинет немесе шарт бар","Ғимарат меншікте не 5 жылдан ұзақ жалда","Педагогтер соңғы 3 жылда курстан өткен"],
- themes:[
- {n:"Қыс",c:[["Математика: қар үлпектерін санаймыз","Сурет салу: қар үлпегі","Қоршаған орта: қыс белгілері","Қазақ тілі: «қар», «мұз»","Құрастыру: қыстағы үй"],["Қардағы ізді бақылаймыз","Құстарға жем шашамыз","Ағаштағы мұзды көреміз","Жолды бірге тазалаймыз","«Аюды аулаймыз» ойыны"],["«Аяздың сыйлары»","«Суық — жылы»","«Лото: Қыс»","«Ақ сүйек» ұлттық ойыны","«Кім жылдам?»"]]},
- {n:"Наурыз",c:[["Сурет салу: қошқар мүйіз өрнегі","Қазақ тілі: мереке сөздері","Мүсіндеу: бауырсақ","Музыка: көктем туралы ән","Жапсыру: киіз үй"],["Алғашқы бүршіктерді іздейміз","Көктем құстарын тыңдаймыз","Көшетке су құямыз","Қардың еруін бақылаймыз","Доппен «Көкпар» ойыны"],["«Киіз үй құрастыр»","«Асық ату»","«Дастарқан жаямыз»","«Тақия тастамақ»","«Аспапты тап»"]]},
- {n:"Менің отбасым",c:[["Сөйлеу: анам туралы әңгіме","Математика: кім биік, кім аласа","Сурет салу: менің үйім","Қазақ тілі: «ата», «әже»","Құрастыру: біздің аула"],["Бүгін бізді кім алып кетеді","Алаңды сыпыруға көмектесеміз","Айналадағы үйлерді көреміз","«Жұбыңды тап» ойыны","Бормен отбасын саламыз"],["«Отбасы» рөлдік ойыны","«Бұл кімнің заты?»","«Қонақ күту»","«Үйде кім не істейді?»","«Жылы сөз айт»"]]}]}};
-const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let L='ru',theme=0,ev=false,day=0,run=0;
-const marks=new Set();
-
-function tools(){
-  const T=$('themes');T.querySelectorAll('button').forEach(b=>b.remove());
-  D[L].themes.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t.n;b.setAttribute('aria-pressed',i===theme);b.onclick=()=>{theme=i;tools();fill()};T.append(b)});
-  $('event').setAttribute('aria-pressed',ev);
-  $('head').innerHTML='<th>'+D[L].head+'</th>'+D[L].days.map(x=>'<th>'+x+'</th>').join('');
-  $('days').innerHTML='';D[L].sh.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.setAttribute('aria-label',D[L].days[i]);b.setAttribute('aria-pressed',i===day);b.onclick=()=>{day=i;show()};$('days').append(b)});
-}
-function show(){[...$('days').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===day));
-  document.querySelectorAll('#body tr').forEach(r=>r.querySelectorAll('td').forEach((c,i)=>c.classList.toggle('show',i===day)))}
-function text(r,d){return ev&&d===4?D[L].ev[r]:D[L].themes[theme].c[r][d]}
-async function fill(){
-  const id=++run,B=$('body');
-  B.innerHTML=D[L].rows.map((n,r)=>'<tr class="r'+r+'"><th scope="row">'+n+'</th>'+'<td class="wait"></td>'.repeat(5)+'</tr>').join('');show();
-  const put=(r,d,s)=>{const c=B.rows[r].cells[d+1];c.className=(ev&&d===4?'ev ':'')+(d===day?'show':'');c.textContent=s};
-  const st=$('state');
-  if(calm){for(let d=0;d<5;d++)for(let r=0;r<3;r++)put(r,d,text(r,d));st.className='state';st.textContent=D[L].done;return}
-  st.className='state busy';st.textContent=D[L].busy;
-  const order=[...Array(5).keys()];if(day)order.unshift(...order.splice(day,1));
-  for(const d of order)for(let r=0;r<3;r++){
-    const s=text(r,d);
-    for(let k=3;k<s.length+4;k+=4){if(id!==run)return;put(r,d,s.slice(0,Math.max(k,0)));await new Promise(q=>setTimeout(q,14))}
-  }
-  st.className='state';st.textContent=D[L].done;
-}
-function checks(){
-  $('checks').innerHTML='';D[L].checks.forEach((x,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=marks.has(i);c.onchange=()=>{c.checked?marks.add(i):marks.delete(i);score()};l.className='cell';const s=document.createElement('span');s.textContent=x;l.append(c,s);$('checks').append(l)});score()}
-function score(){$('score').textContent=D[L].score(marks.size);$('meter').innerHTML=[0,1,2,3,4].map(i=>'<i class="'+(i<marks.size?'on':'')+'"></i>').join('')}
-$('event').onclick=()=>{ev=!ev;if(ev)day=4;tools();fill()};
-
-
 function setLang(l){
-  L = l === 'kz' ? 'kz' : 'ru';
   const d = l === 'kz' ? KZ : RU;
   document.documentElement.lang = l === 'kz' ? 'kk' : 'ru';
   document.querySelectorAll('[data-i]').forEach(el => { const v = d[el.dataset.i]; if (v) el.textContent = v; });
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  document.getElementById('sample').href = '/static/samples/cyclogram_' + L + '.docx';
   try { localStorage.setItem('docura_lang', l); } catch (e) {}
-  tools(); fill(); checks();
 }
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-let saved = 'ru'; try { saved = localStorage.getItem('docura_lang') || 'ru'; } catch (e) {}
-setLang(saved === 'kz' ? 'kz' : 'ru');
+try { if (localStorage.getItem('docura_lang') === 'kz') setLang('kz'); } catch (e) {}
 
 const nav = document.getElementById('nav');
 addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
